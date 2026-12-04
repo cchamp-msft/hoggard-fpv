@@ -54,13 +54,13 @@ def read_image_cams(path):
 
 def plan_to_world(x, y):
     c, s = math.cos(PLAN_FRAME["yaw"]), math.sin(PLAN_FRAME["yaw"])
-    return PLAN_FRAME["x"] + c * x + s * y, PLAN_FRAME["y"] - s * x + c * y
+    return PLAN_FRAME["x"] + c * x - s * y, PLAN_FRAME["y"] + s * x + c * y
 
 
 def world_to_plan(x, y):
     c, s = math.cos(PLAN_FRAME["yaw"]), math.sin(PLAN_FRAME["yaw"])
     dx, dy = x - PLAN_FRAME["x"], y - PLAN_FRAME["y"]
-    return c * dx - s * dy, s * dx + c * dy
+    return c * dx + s * dy, -s * dx + c * dy
 
 
 def all_views():

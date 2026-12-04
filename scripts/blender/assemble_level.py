@@ -283,7 +283,8 @@ def place_props(col):
     build_paths(col, data.get("_paths", []))
 
 
-PATH_MATS = {"brick": (0.42, 0.20, 0.14), "concrete": (0.36, 0.35, 0.33)}
+PATH_MATS = {"brick": (0.42, 0.20, 0.14), "concrete": (0.36, 0.35, 0.33), "blue_paint": (0.13, 0.30, 0.50),
+             "mulch": (0.16, 0.11, 0.08)}
 SURFACE_TEX = {"brick": ("brick_pavers.png", 1.6), "grass": ("lawn.png", 4.0), "plaza": ("plaza_concrete.jpg", 8.0)}   # assets/textures, metres per tile
 
 
