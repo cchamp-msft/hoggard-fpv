@@ -81,6 +81,11 @@ Rebuilding the scan itself from footage needs COLMAP 4.2 (CUDA), OpenMVS 2.4 and
 - **Ideas:** water on the horizon (the Intracoastal Waterway and the ocean lie east of the school), and
   measured furniture.
 
+## Contributing
+
+Pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Coding agents (and humans) should read
+[AGENTS.md](AGENTS.md) first, especially the Git LFS setup. Without it, nothing builds.
+
 ## License
 
 - Code (`scripts/`): [MIT](LICENSE).
