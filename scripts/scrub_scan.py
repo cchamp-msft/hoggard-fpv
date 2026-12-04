@@ -454,13 +454,17 @@ def save_open_ground(cen, cls, keep, res=0.5, max_above=0.8):
     g = keep & (cls == 1)
     g &= cen[:, 2] < z_dtm(cen[:, 0], cen[:, 1]) + max_above
     p = cen[g, :2]
-    lo = np.floor(p.min(0)) - 2
+    use_layout = LAYOUT.exists() and not os.environ.get("SCRUB_NO_LAYOUT")
+    # the grid must also cover authored zones that lie beyond the ground the scan saw
+    zone_pts = np.vstack([np.array(z["poly"]) for z in (lambda l: l["clear"] + l.get("ground", []))(
+        json.loads(LAYOUT.read_text()))]) if use_layout else p
+    lo = np.floor(np.minimum(p.min(0), zone_pts.min(0))) - 2
     ij = ((p - lo) / res).astype(int)
-    m = np.zeros(ij.max(0) + 3, bool)
+    m = np.zeros(((np.maximum(p.max(0), zone_pts.max(0)) - lo) / res).astype(int) + 5, bool)
     m[ij[:, 0], ij[:, 1]] = True
     m = ndimage.binary_closing(m, iterations=2)
     m = ndimage.binary_opening(m, iterations=2)   # drop specks: needs >= ~2.5 m of seen ground
-    if LAYOUT.exists() and not os.environ.get("SCRUB_NO_LAYOUT"):
+    if use_layout:
         # authored courtyard zones are open air by definition (their scan floor may have been removed)
         lay = json.loads(LAYOUT.read_text())
         gx, gy = np.meshgrid(lo[0] + (np.arange(m.shape[0]) + 0.5) * res, lo[1] + (np.arange(m.shape[1]) + 0.5) * res,

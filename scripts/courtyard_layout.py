@@ -25,10 +25,12 @@ sketch is east and its left is north):
 """
 import json
 import math
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets" / "layout" / "courtyard.json"
+sys.path.insert(0, str(Path(__file__).parent))
 PLAN_FRAME = {"x": -40.8735056629227, "y": 1.1817448327285263, "yaw": 0.2701715121417022}   # work/spawn.json, v1
 
 FURNITURE = {   # L, W, H (m)
@@ -98,12 +100,23 @@ def court1():
     ]
 
 
+def court3():
+    """Small enclosed courtyard inside the south block (plan x 34.6..44.4, y -21.8..-6.4, from the lidar). OSM draws
+    the block as one solid roof; the lawn patch in GROUND cuts it open. Dressing is by the pilot's description."""
+    return [
+        ("picnic_table_navy", 41.9, -14.0, math.pi / 2, None),
+        ("shrub", 36.0, -8.2, 0.0, (1.4, 1.1)), ("shrub", 36.1, -12.5, 0.0, (1.3, 1.0)),
+        ("shrub", 43.2, -19.6, 0.0, (1.5, 1.1)), ("bush", 43.0, -8.6, 0.0, (2.0, 1.6)),
+    ]
+
+
 def ring(cx, cy, r, n=28):
     return [(cx + r * math.cos(2 * math.pi * k / n), cy + r * math.sin(2 * math.pi * k / n)) for k in range(n)]
 
 
 PATHS = [   # plan polylines; material: brick | concrete
     {"name": "court2_brick_path", "pts": [(19.0, 23.7), (29.3, 23.7)], "width": 1.6, "material": "brick"},
+    {"name": "court3_path", "pts": [(39.5, -21.6), (39.5, -6.6)], "width": 1.5, "material": "concrete"},
     {"name": "court2_brick_pad", "pts": [(30.25, 20.6), (30.25, 26.1)], "width": 2.2, "material": "brick"},
 ]
 
@@ -134,6 +147,14 @@ CLEAR = [   # plan rectangles (x0, y0, x1, y1) or polygons: scan faces zmin..zma
     {"name": "court1_floor", "poly": shrink(COURT1_FLOOR, 1.0, PERGOLA_DECK), "zmin": -3.0, "zmax": 6.0},
     {"name": "spawn_tree", "rect": (-12.0, -1.0, -3.5, 7.5), "zmin": 0.25, "zmax": 9.0},
     {"name": "west_strip", "rect": (-13.2, 0.5, -10.5, 28.5), "zmin": 0.25, "zmax": 9.0},
+    # bridge between the courtyards and its stair: scan above the walkway slab goes, SOLIDS replace it
+    {"name": "bridge", "rect": (14.1, 15.2, 19.4, 34.6), "zmin": 0.9, "zmax": 9.0},
+    {"name": "bridge_stair", "rect": (6.4, 26.0, 14.1, 29.3), "zmin": 1.45, "zmax": 9.0},
+    # breezeway: scan shards hanging between head height and the modelled ceiling, away from the side walls
+    {"name": "breezeway_air", "rect": (-3.0, -32.0, 8.0, -2.0), "zmin": 4.2, "zmax": 9.0},
+    # north-east service yard (lidar: open ground x 58..74, y 21..35, lane out to the north at x 67.5..74)
+    {"name": "yard_ne", "poly": [(59.0, 22.0), (73.2, 22.0), (73.2, 49.0), (68.0, 49.0), (68.0, 34.8), (59.0, 34.8)],
+     "zmin": -3.0, "zmax": 14.0},
     # take-off stage: a ~0.3 m concrete platform (raw scan x 0..3, y -3..-0.5) buried in reconstruction noise
     {"name": "stage", "rect": (-3.0, -3.2, 4.5, 0.5), "zmin": -3.0, "zmax": 2.5},
 ]
@@ -145,8 +166,149 @@ GROUND = [  # flat textured patches (plan rectangles) laid at the local floor he
     {"name": "spawn_stage", "rect": (-0.8, -3.2, 3.6, -0.2), "material": "blue_paint", "tile": 8.0, "raise": 0.3},
     # mulch planting strip along the west building, kerb at x = -6.2
     {"name": "west_mulch", "rect": (-13.2, 2.0, -6.2, 16.5), "material": "mulch", "tile": 8.0, "raise": 0.05},
+    {"name": "yard_ne", "poly": [(58.4, 21.4), (73.7, 21.4), (73.7, 50.0), (67.6, 50.0), (67.6, 35.3), (58.4, 35.3)],
+     "material": "plaza", "tile": 8.0, "drape": True},
+    {"name": "court3_lawn", "rect": (34.6, -21.8, 44.4, -6.4), "material": "grass", "tile": 4.0},
     {"name": "stage_apron", "rect": (-3.0, -3.2, 4.5, 0.5), "material": "plaza", "tile": 8.0},
 ]
+
+
+# --- modelled structures ------------------------------------------------------------------------------------
+# Thin, shadowed or repetitive architecture scans badly however much footage there is, so it is built from
+# measurements instead: every piece is a prism (plan polygon, bottom and top height per corner) with a material.
+# Heights are metres above the lidar ground at the structure's anchor. Sources are noted per structure.
+SOLIDS = []
+_Z0 = 0.0
+
+
+def _ground(x, y):
+    import numpy as np
+    from build_fences import dtm_sampler
+    wx, wy = to_world(x, y)
+    return float(dtm_sampler()(np.array([wx]), np.array([wy]))[0])
+
+
+def prism(name, pts, zb, zt, mat):
+    n = len(pts)
+    zb = [zb] * n if isinstance(zb, (int, float)) else list(zb)
+    zt = [zt] * n if isinstance(zt, (int, float)) else list(zt)
+    SOLIDS.append({"name": name, "plan_poly": [list(q) for q in pts], "zb": [round(_Z0 + z, 3) for z in zb],
+                   "zt": [round(_Z0 + z, 3) for z in zt], "material": mat})
+
+
+def box(name, x0, y0, x1, y1, zb, zt, mat):
+    prism(name, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], zb, zt, mat)
+
+
+def strip(a, b, w):
+    """Plan quad of width w centred on the segment a -> b (CCW)."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    k = w / 2 / math.hypot(dx, dy)
+    nx, ny = -dy * k, dx * k
+    return [(a[0] - nx, a[1] - ny), (b[0] - nx, b[1] - ny), (b[0] + nx, b[1] + ny), (a[0] + nx, a[1] + ny)]
+
+
+def stairs(name, lo, hi, width, z_lo, z_hi, n, mat="concrete", thick=0.28):
+    """n steps from plan point lo (floor z_lo) up to hi (floor z_hi). Open underneath, like a cast stair slab."""
+    rise = (z_hi - z_lo) / n
+    for i in range(n):
+        a = (lo[0] + (hi[0] - lo[0]) * i / n, lo[1] + (hi[1] - lo[1]) * i / n)
+        b = (lo[0] + (hi[0] - lo[0]) * (i + 1) / n, lo[1] + (hi[1] - lo[1]) * (i + 1) / n)
+        top = z_lo + rise * (i + 1)
+        prism(f"{name}_{i}", strip(a, b, width), max(top - rise - thick, z_lo - 0.05 if i == 0 else -9), top, mat)
+
+
+def rail(name, pts, h=1.07, every=1.5, mat="rail"):
+    """Post-and-rail guard along plan points (x, y, floor z): top, middle and bottom rails plus posts."""
+    for i in range(len(pts) - 1):
+        (x0, y0, z0), (x1, y1, z1) = pts[i], pts[i + 1]
+        q = strip((x0, y0), (x1, y1), 0.05)
+        for j, (lo, hi) in enumerate(((h - 0.05, h), (h * 0.52, h * 0.52 + 0.04), (0.10, 0.14))):
+            prism(f"{name}_{i}_r{j}", q, [z0 + lo, z1 + lo, z1 + lo, z0 + lo], [z0 + hi, z1 + hi, z1 + hi, z0 + hi], mat)
+        L = math.hypot(x1 - x0, y1 - y0)
+        k = max(1, round(L / every))
+        for j in range(k + (i == len(pts) - 2)):
+            t = j / k
+            x, y, z = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, z0 + (z1 - z0) * t
+            box(f"{name}_{i}_p{j}", x - 0.03, y - 0.03, x + 0.03, y + 0.03, z, z + h, mat)
+
+
+def build_solids():
+    global _Z0
+    SOLIDS.clear()
+
+    # Breezeway behind the take-off stage: a flat dark ceiling between the two walls. Underside 7.1 m (median of
+    # the scan's down-facing faces there), roof top from the lidar, north edge at the lidar roof edge.
+    _Z0 = _ground(2.0, 2.0)
+    box("breezeway_ceiling", -8.0, -33.0, 10.2, -1.6, 7.1, 8.3, "ceiling_dark")
+
+    # Bridge between the courtyards. Deck top 4.6 m and length from the lidar; edges (x 14.5..18.95) from DJI
+    # frames v36_02883/v36_00771 with `pick --z=4.6` (the scan sits ~1.1 m east of the lidar here; the level follows
+    # the scan). Brick piers on both edges: spacing estimated from f_01079 / v36_01370.
+    _Z0 = _ground(22.0, 24.0)
+    FL = 0.55                                   # walkway slab under the deck, two steps above the lawn
+    box("bridge_deck", 14.5, 14.6, 18.95, 35.2, 3.95, 4.6, "concrete")
+    box("bridge_beam_w", 14.5, 14.6, 14.95, 35.2, 3.55, 3.95, "concrete")
+    box("bridge_beam_e", 18.5, 14.6, 18.95, 35.2, 3.55, 3.95, "concrete")
+    for i, y in enumerate((16.6, 21.2, 25.6, 29.0, 33.2)):
+        box(f"bridge_pier_w{i}", 14.42, y - 0.3, 15.02, y + 0.3, FL - 0.2, 3.55, "brick")
+        box(f"bridge_pier_e{i}", 18.43, y - 0.3, 19.03, y + 0.3, FL - 0.2, 3.55, "brick")
+    rail("bridge_rail_e", [(18.88, 14.7, 4.6), (18.88, 35.1, 4.6)])
+    rail("bridge_rail_w0", [(14.57, 14.7, 4.6), (14.57, 26.4, 4.6)])
+    rail("bridge_rail_w1", [(14.57, 29.0, 4.6), (14.57, 35.1, 4.6)])
+    # Stair from the deck down west to the upper dais (1.1 m), with a landing at 2.9 m: heights and runs from the
+    # lidar profile along plan y = 27, moved 1.1 m east with the deck.
+    stairs("bridge_stair_up", (11.3, 27.7), (14.5, 27.7), 2.6, 2.9, 4.6, 10)
+    box("bridge_stair_landing", 10.1, 26.4, 11.3, 29.0, 2.62, 2.9, "concrete")
+    box("bridge_stair_pier", 10.35, 26.6, 11.05, 28.8, 0.5, 2.62, "concrete")
+    stairs("bridge_stair_low", (6.6, 27.7), (10.1, 27.7), 2.6, 1.1, 2.9, 10)
+    for sy, tag in ((26.43, "s"), (28.97, "n")):
+        rail(f"bridge_stair_rail_{tag}", [(6.6, sy, 1.1), (10.1, sy, 2.9), (11.3, sy, 2.9), (14.5, sy, 4.6)], h=0.95)
+
+    # Covered walkway along the cafeteria's south side (bus loop). Canopy outline and 3.45 m top from the lidar;
+    # it runs 4.5 deg off the plan x axis. Platform height, piers, steps and guard rails are read off a street
+    # photo and are approximate: no flight footage covers this side yet.
+    _Z0 = _ground(100.0, -28.0)
+    ang = math.atan2(4.0, 51.0)
+    ca, sa = math.cos(ang), math.sin(ang)
+    W = lambda u, v: (77.0 + ca * u - sa * v, -26.4 + sa * u + ca * v)   # u along the walkway (east), v toward the building
+    Q = lambda u0, v0, u1, v1: [W(u0, v0), W(u1, v0), W(u1, v1), W(u0, v1)]
+    U0, U1, PH = -3.6, 53.6, 0.75
+    prism("walk_canopy", Q(U0, -0.1, U1, 4.8), 2.6, 3.45, "white_fascia")
+    prism("walk_platform", Q(2.0, 0.35, U1 - 0.2, 4.7), -0.3, PH - 0.08, "brick")
+    prism("walk_platform_top", Q(2.0, 0.35, U1 - 0.2, 4.7), PH - 0.08, PH, "concrete")
+    prism("walk_ramp", Q(U0 + 0.2, 0.35, 2.0, 4.7), -0.3, [0.02, PH, PH, 0.02], "concrete")      # ramp up from the west end
+    piers = [U0 + 0.5 + i * 4.75 for i in range(13)]
+    for i, u in enumerate(piers):
+        prism(f"walk_pier_{i}", Q(u - 0.3, 0.4, u + 0.3, 1.0), -0.3, 2.6, "brick")
+    steps = ((22.4, 26.6), (46.3, 50.3))           # two flights down to the bus loop, between piers
+    for k, (a, b) in enumerate(steps):
+        for i in range(5):
+            prism(f"walk_steps{k}_{i}", Q(a, 0.35 - 0.3 * (5 - i), b, 0.35 - 0.3 * (4 - i)), -0.3, PH * (i + 1) / 5 - 0.001, "concrete")
+        for u in (a, (a + b) / 2, b):
+            x0, y0 = W(u, -1.15)
+            x1, y1 = W(u, 0.35)
+            rail(f"walk_handrail{k}_{u:.0f}", [(x0, y0, 0.0), (x1, y1, PH)], h=0.9, every=2.0)
+    edges = [(2.0, steps[0][0]), (steps[0][1], steps[1][0]), (steps[1][1], U1 - 0.3)]
+    for k, (a, b) in enumerate(edges):
+        rail(f"walk_rail_{k}", [(*W(a, 0.45), PH), (*W(b, 0.45), PH)], every=2.4)
+
+    # Aluminium walkway from the covered walkway's west end down to the mobile units (lidar: 1.8 m wide, 0.75 m
+    # high, x 79.1..80.9), and the two units themselves (lidar footprints, eaves 3.4 m, ridge 4.4 m).
+    _Z0 = _ground(81.5, -30.0)
+    box("alu_deck", 79.1, -35.8, 80.9, -26.2, 0.0, 0.75, "aluminum")
+    box("alu_landing", 78.6, -37.0, 84.6, -35.8, 0.0, 0.75, "aluminum")
+    rail("alu_rail_w", [(79.15, -35.8, 0.75), (79.15, -26.6, 0.75)], mat="aluminum")
+    rail("alu_rail_e", [(80.85, -35.8, 0.75), (80.85, -26.6, 0.75)], mat="aluminum")
+    for i, (x0, x1) in enumerate(((72.0, 81.2), (82.3, 91.2))):
+        xm = (x0 + x1) / 2
+        box(f"unit{i}_skirt", x0 + 0.1, -47.3, x1 - 0.1, -37.0, 0.0, 0.75, "aluminum")
+        box(f"unit{i}_walls", x0, -47.4, x1, -36.9, 0.75, 3.4, "siding")
+        prism(f"unit{i}_roof_w", [(x0 - 0.25, -47.65), (xm, -47.65), (xm, -36.65), (x0 - 0.25, -36.65)], 3.3, [3.38, 4.4, 4.4, 3.38], "shingle")
+        prism(f"unit{i}_roof_e", [(xm, -47.65), (x1 + 0.25, -47.65), (x1 + 0.25, -36.65), (xm, -36.65)], 3.3, [4.4, 3.38, 3.38, 4.4], "shingle")
+    for q in SOLIDS:
+        q["poly"] = [list(map(lambda v: round(v, 3), to_world(*pt))) for pt in q["plan_poly"]]
+    return SOLIDS
 
 
 def to_world(x, y):
@@ -156,7 +318,7 @@ def to_world(x, y):
 
 def main():
     props = {}
-    for kind, x, y, yaw, wh in court1() + court2():
+    for kind, x, y, yaw, wh in court1() + court2() + court3():
         wx, wy = to_world(x, y)
         it = {"x": round(wx, 3), "y": round(wy, 3), "yaw": round(yaw + PLAN_FRAME["yaw"], 4), "plan": [x, y]}
         if kind in FURNITURE:
@@ -177,8 +339,11 @@ def main():
     clear = [world_poly(z) for z in CLEAR]
     ground = [world_poly(g) for g in GROUND]
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({"props": props, "paths": paths, "clear": clear, "ground": ground}, indent=1))
-    print(f"{OUT}: " + ", ".join(f"{len(v)} {k}" for k, v in props.items()) + f"; {len(paths)} paths, {len(clear)} clear zones")
+    solids = build_solids()
+    OUT.write_text(json.dumps({"props": props, "paths": paths, "clear": clear, "ground": ground, "solids": solids},
+                              indent=1))
+    print(f"{OUT}: " + ", ".join(f"{len(v)} {k}" for k, v in props.items())
+          + f"; {len(paths)} paths, {len(clear)} clear zones, {len(solids)} solid pieces")
 
 
 if __name__ == "__main__":

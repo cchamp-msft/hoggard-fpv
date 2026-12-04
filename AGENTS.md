@@ -43,7 +43,7 @@ detailed build log, including what failed and why.
 | Path | Role |
 |------|------|
 | `maps/<name>/` | shipped, playable maps (`<name>.glb` + `manifest.json`; the folder name must match the `.glb`) |
-| `scripts/courtyard_layout.py` | the authored layout: props, paths, ground patches, clear zones |
+| `scripts/courtyard_layout.py` | the authored layout: props, paths, ground patches, clear zones, modelled structures (`SOLIDS`) |
 | `scripts/scrub_scan.py` | cleans the scan and grounds the props |
 | `scripts/build_env_data.py`, `scripts/build_fences.py` | terrain, stand-in buildings, trees, fences, written to `work/env/` |
 | `scripts/blender/assemble_level.py` | Blender assembly and glTF export |
