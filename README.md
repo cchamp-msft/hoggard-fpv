@@ -52,16 +52,16 @@ uv pip install --python .venv/Scripts/python.exe numpy scipy shapely pillow pypr
   rasterio opencv-python-headless
 BLENDER="C:/Program Files/Blender Foundation/Blender 5.1/blender.exe"
 
-# 1. edit scripts/courtyard_layout.py, then write the layout
-.venv/Scripts/python.exe scripts/courtyard_layout.py
-# 2. bring the scan into world space (once)
-"$BLENDER" --background --factory-startup --python scripts/blender/assemble_level.py -- "$(pwd)" --dump-scan
-# 3. clean the scan and ground the props
-.venv/Scripts/python.exe scripts/scrub_scan.py
-# 4. terrain, stand-in buildings, trees, fences
+# once, on a fresh clone: terrain/buildings/trees/fences, then bring the scan into world space
 .venv/Scripts/python.exe scripts/build_env_data.py
 .venv/Scripts/python.exe scripts/build_fences.py
-# 5. assemble and export -> build/the_zone/my_hoggard/{my_hoggard.glb, manifest.json}
+"$BLENDER" --background --factory-startup --python scripts/blender/assemble_level.py -- "$(pwd)" --dump-scan
+
+# every change: edit scripts/courtyard_layout.py, then
+.venv/Scripts/python.exe scripts/courtyard_layout.py     # write the layout
+.venv/Scripts/python.exe scripts/scrub_scan.py           # clean the scan, ground the props
+.venv/Scripts/python.exe scripts/build_env_data.py       # re-cut stand-in buildings around the new layout
+# assemble and export -> build/the_zone/my_hoggard/{my_hoggard.glb, manifest.json}
 "$BLENDER" --background --factory-startup --python scripts/blender/assemble_level.py -- "$(pwd)" --name=my_hoggard
 ```
 
