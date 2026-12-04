@@ -303,6 +303,45 @@ def surface_material(kind):
     return flat_material(name, PATH_MATS.get(kind, (0.5, 0.5, 0.5)), 0.9)
 
 
+# Modelled structures (courtyard_layout.SOLIDS): 'z_*' names take the game's own PBR material, the rest are flat.
+SOLID_MATS = {"concrete": ("z_clean-concrete", (0.55, 0.55, 0.53)), "brick": (WALL_MAT, (0.45, 0.33, 0.25)),
+              "aluminum": ("z_brushed-metal", (0.62, 0.64, 0.66)), "siding": ("z_clapboard-vinyl-siding", (0.74, 0.71, 0.64)),
+              "shingle": ("z_grey-asphalt-shingles", (0.28, 0.28, 0.30)), "ceiling_dark": ("solid_ceiling_dark", (0.10, 0.10, 0.11)),
+              "white_fascia": ("solid_white_fascia", (0.80, 0.80, 0.78)), "rail": ("solid_rail", (0.06, 0.06, 0.06))}
+
+
+def build_solids(col, tile=2.0):
+    """Prisms from the layout: plan polygon (convex, CCW), bottom and top height per corner. One mesh per material."""
+    lay = ROOT / "assets" / "layout" / "courtyard.json"
+    solids = json.loads(lay.read_text()).get("solids", []) if lay.exists() else []
+    by_mat = {}
+    for q in solids:
+        P = np.array(q["poly"], np.float64)
+        n = len(P)
+        zb, zt = np.array(q["zb"], np.float64), np.array(q["zt"], np.float64)
+        V, F, UV = by_mat.setdefault(q["material"], ([], [], []))
+        def add(pts, uvs, tris):
+            k = sum(len(v) for v in V)
+            V.append(np.array(pts, np.float32))
+            UV.append(np.array(uvs, np.float32) / tile)
+            F.append(np.array(tris, np.int32) + k)
+        add(np.column_stack([P, zt]), P, [[0, i, i + 1] for i in range(1, n - 1)])
+        add(np.column_stack([P, zb]), P, [[0, i + 1, i] for i in range(1, n - 1)])
+        d = 0.0
+        for i in range(n):
+            j = (i + 1) % n
+            L = float(np.hypot(*(P[j] - P[i])))
+            add([[*P[i], zb[i]], [*P[j], zb[j]], [*P[j], zt[j]], [*P[i], zt[i]]],
+                [[d, zb[i]], [d + L, zb[j]], [d + L, zt[j]], [d, zt[i]]], [[0, 1, 2], [0, 2, 3]])
+            d += L
+    for mat, (V, F, UV) in by_mat.items():
+        name, rgb = SOLID_MATS.get(mat, (f"solid_{mat}", (0.5, 0.5, 0.5)))
+        m = bpy.data.materials.get(name) or flat_material(name, rgb, 0.85)
+        mesh_object(f"solids_{mat}", np.vstack(V), np.vstack(F), uv=np.vstack(UV), mat=m, col=col)
+    if solids:
+        print(f"solids: {len(solids)} pieces in {len(by_mat)} meshes")
+
+
 def build_ground(col, patches, lift=0.02):
     """Flat textured patches (e.g. the bridge courtyard lawn) replacing the scan floor, at their grounded z."""
     for g in patches:
@@ -683,6 +722,7 @@ def main():
             return
         apply_scrub(mesh)
         place_props(collection("Props", root))
+        build_solids(collection("Structures", root))
         footprint = scan_footprint(scan) | ground_patch_cells()
         sink_terrain_under_scan(footprint)
     tcol = collection("Trees", env)

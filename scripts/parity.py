@@ -9,6 +9,7 @@ wall or a scan curtain shows up directly, before anyone flies the map in game.
   python scripts/parity.py sheet                  # real | render | blend panels + a contact sheet
   python scripts/parity.py all [same options as views]
   python scripts/parity.py pick f_00100 812,640 [more u,v ...]   # frame pixel -> plan x,y (ray onto the level)
+  python scripts/parity.py pick f_00100 812,640 --z=4.6          # ... onto the plane at world z instead (decks, roofs)
 
 --near takes *plan* metres (the frame courtyard_layout.py is authored in) and keeps frames whose camera is within
 `radius` (default 12 m) and looks toward the point. Output goes to work/parity/ (gitignored).
@@ -166,10 +167,24 @@ def cmd_sheet(_opts):
 
 
 def cmd_pick(args):
+    zs = [float(a[4:]) for a in args if a.startswith("--z=")]
+    args = [a for a in args if not a.startswith("--")]
     name = args[0] if args[0].endswith(".jpg") else args[0] + ".jpg"
     v = next((v for v in all_views() if v["name"] == name), None)
     if v is None:
         raise SystemExit(f"{name} is not in work/dense/sparse")
+    if zs:      # no level needed: intersect the pixel ray with the horizontal plane at world z (roof edges, decks)
+        M = np.array(v["cam_to_world"])
+        for a in args[1:]:
+            u, pv = (float(c) for c in a.split(","))
+            d = M[:3, :3] @ np.array([(u - v["cx"]) / v["fx"], -(pv - v["cy"]) / v["fy"], -1.0])
+            t = (zs[0] - M[2, 3]) / d[2]
+            if t <= 0:
+                print(f"pixel [{u}, {pv}]: ray does not reach z={zs[0]}")
+                continue
+            px, py = world_to_plan(*(M[:2, 3] + t * d[:2]))
+            print(f"pixel [{u}, {pv}]: plan x={px:.2f} y={py:.2f}  (on the plane z={zs[0]})")
+        return
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "pick.json").write_text(json.dumps({"view": v, "pixels": [[float(c) for c in a.split(",")] for a in args[1:]]}))
     blender("pick", OUT / "pick.json", OUT / "pick_out.json")

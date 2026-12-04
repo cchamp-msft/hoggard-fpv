@@ -114,6 +114,28 @@ scanned trees, bushes and benches are removed under the props.
   - "image_too_complex" (fluffy shrub concepts): ask for a clipped, simple silhouette.
   - Sparse twiggy trees and bushes read badly from above: ask for "a solid leafy mass".
 
+## Modelled structures (2026-12-04)
+
+Thin, shadowed or repetitive architecture (railings, undersides, stairs, ceilings) scans badly however much
+footage there is, so it is now built from measurements. `courtyard_layout.py` has a `SOLIDS` list of prisms (plan
+polygon, bottom and top height per corner, material) with helpers for boxes, stairs and post-and-rail guards;
+`assemble_level.py` turns them into one mesh per material (`z_*` names take the game's own materials).
+- **Breezeway behind the take-off stage:** the level had open sky there. A ceiling slab now spans it, underside
+  7.1 m (median of the scan's down-facing faces), and the shards under it are cleared.
+- **Bridge:** deck, edge beams, brick piers, guard rails, and the stair to the dais with its landing. Deck height
+  and stair profile are from the lidar; the plan position follows the DJI frames (`pick --z=4.6`), because the scan
+  sits about 1.1 m east of the lidar here. Pier spacing is an estimate.
+- **Covered walkway on the bus-loop side, aluminium walkway, two mobile units:** outlines and heights from the
+  lidar. Platform height, piers, steps, ramp and rails follow one street photo and are approximate; no flight
+  footage covers that side.
+- **North-east service yard** (plan x 58..74, y 21..35 plus the lane north): scan cleared, flat concrete patch.
+- **Small courtyard in the south block** (plan x 34.6..44.4, y -21.8..-6.4): OSM draws a solid roof; a lawn patch
+  cuts it open, with a path, a picnic table and shrubs. Its walls are stepped because the cut follows a 0.5 m mask.
+- `scrub_scan.save_open_ground` now sizes its grid to include authored zones outside the scanned ground; before,
+  such a zone was silently clipped and the building stayed closed.
+- `parity.py pick --z=H` intersects a pixel ray with a horizontal plane, for deck and roof edges.
+- **Still scan:** the dais and its steps, the building walls, the roof-edge band.
+
 ## Layout re-placed from footage (2026-12-04)
 
 The first layout came from a sketch and a top-down render. It was re-measured with `parity.py pick` on near-nadir
