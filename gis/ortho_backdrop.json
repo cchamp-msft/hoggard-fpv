@@ -1,0 +1,11 @@
+{
+  "x_min": -1000.0,
+  "x_max": 1000.0,
+  "y_min": -1000.0,
+  "y_max": 1000.0,
+  "res": 0.5,
+  "crs": "EPSG:6347",
+  "origin_e": 233424.03391574777,
+  "origin_n": 3788072.2830037926,
+  "source": "https://services.nconemap.gov/secure/rest/services/Imagery/Orthoimagery_Latest/ImageServer/exportImage"
+}

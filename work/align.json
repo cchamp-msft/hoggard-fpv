@@ -1,0 +1,35 @@
+{
+  "scale": 3.0514212639559677,
+  "R": [
+    [
+      -0.680780140759509,
+      0.05505551554705628,
+      0.7304158337244009
+    ],
+    [
+      -0.6905184028006638,
+      0.28445238444793564,
+      -0.6650347181730469
+    ],
+    [
+      -0.24438235480714082,
+      -0.9571080039314948,
+      -0.1556326876629229
+    ]
+  ],
+  "t": [
+    -38.218045781328755,
+    6.201524150773782,
+    1.3709968476110967
+  ],
+  "yaw_deg": -134.59312147007608,
+  "inliers": 486,
+  "pairs": 2014,
+  "rms_m": 0.9048109768574091,
+  "ground_z_local": 0.0,
+  "method": "ALIKED-n16rot+LightGlue nadir frames <-> NC ortho tiles, lidar DSM z, Umeyama RANSAC + trimmed similarity ICP onto work/dense_v1/fused.ply (work/align_v1.json)",
+  "note": "X_local = scale * R @ X_colmap + t; local frame per scripts/geo.py",
+  "icp_median_m": 0.15344543520514875,
+  "icp_pairs": 220998,
+  "model": "work/dense2_sparse_txt"
+}

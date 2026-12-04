@@ -1,0 +1,137 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-01T15:38:52Z",
+    "timestamp_areas_base": "2026-12-01T12:12:23Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "way",
+  "id": 16692740,
+  "bounds": {
+    "minlat": 34.2232970,
+    "minlon": -77.8832280,
+    "maxlat": 34.2241340,
+    "maxlon": -77.8821960
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "Hoggard Drive",
+    "tiger:cfcc": "A41",
+    "tiger:county": "New Hanover, NC",
+    "tiger:name_base": "Hoggard",
+    "tiger:name_type": "Dr",
+    "tiger:reviewed": "no",
+    "tiger:zip_left": "28403",
+    "tiger:zip_right": "28403"
+  }
+},
+{
+  "type": "way",
+  "id": 16697822,
+  "bounds": {
+    "minlat": 34.2254460,
+    "minlon": -77.8924170,
+    "maxlat": 34.2285340,
+    "maxlon": -77.8865980
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "Hoggard Drive",
+    "tiger:cfcc": "A41",
+    "tiger:county": "New Hanover, NC",
+    "tiger:name_base": "Hoggard",
+    "tiger:name_type": "St",
+    "tiger:reviewed": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 309002601,
+  "bounds": {
+    "minlat": 34.2256183,
+    "minlon": -77.8767817,
+    "maxlat": 34.2263419,
+    "maxlon": -77.8758862
+  },
+  "tags": {
+    "building": "university",
+    "name": "Hoggard Hall"
+  }
+},
+{
+  "type": "way",
+  "id": 401800929,
+  "bounds": {
+    "minlat": 34.1989777,
+    "minlon": -77.8944731,
+    "maxlat": 34.2004398,
+    "maxlon": -77.8920124
+  },
+  "tags": {
+    "building": "school",
+    "name": "John T. Hoggard High School"
+  }
+},
+{
+  "type": "way",
+  "id": 666142498,
+  "bounds": {
+    "minlat": 34.1984780,
+    "minlon": -77.8968464,
+    "maxlat": 34.2032773,
+    "maxlon": -77.8897157
+  },
+  "tags": {
+    "addr:city": "Wilmington",
+    "addr:housenumber": "4305",
+    "addr:postcode": "28403",
+    "addr:state": "NC",
+    "addr:street": "Shipyard Boulevard",
+    "amenity": "school",
+    "ele": "12",
+    "gnis:feature_id": "986905",
+    "name": "Hoggard High School",
+    "operator": "NHCS",
+    "website": "https://www.nhcs.net/hoggard/"
+  }
+},
+{
+  "type": "way",
+  "id": 825451008,
+  "bounds": {
+    "minlat": 34.1995137,
+    "minlon": -77.8930796,
+    "maxlat": 34.1996865,
+    "maxlon": -77.8928880
+  },
+  "tags": {
+    "man_made": "courtyard",
+    "name": "Hoggard Courtyard"
+  }
+},
+{
+  "type": "way",
+  "id": 892934793,
+  "bounds": {
+    "minlat": 34.2255630,
+    "minlon": -77.8865980,
+    "maxlat": 34.2256760,
+    "maxlon": -77.8859300
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "Hoggard Drive",
+    "tiger:cfcc": "A41",
+    "tiger:county": "New Hanover, NC",
+    "tiger:name_base": "Hoggard",
+    "tiger:name_type": "St",
+    "tiger:reviewed": "no"
+  }
+}
+
+  ]
+}

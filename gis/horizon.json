@@ -1,0 +1,6 @@
+{
+  "half": 5000.0,
+  "res": 10.0,
+  "dem": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage",
+  "chm": "https://dataforgood-fb-data.s3.amazonaws.com/forests/v1/alsgedi_global_v6_float/chm/{}.tif"
+}

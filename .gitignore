@@ -1,0 +1,41 @@
+# Local only: raw footage, big intermediates, third-party binaries, machine-specific setup.
+
+# Drop new footage and clips in incoming/ (never committed)
+incoming/
+*.MP4
+*.mp4
+*.MOV
+*.mov
+*.log
+.venv/
+.claude/
+__pycache__/
+*.pyc
+
+# Blender outputs (playable maps are copied to maps/), OpenMVS scratch, tool binaries
+/build/
+/textures/
+/tools/
+
+# Home-lab GPU offload (cluster-specific)
+/deploy/
+scripts/recon_dense_remote.sh
+
+# USGS lidar tiles: re-downloadable (see docs/BUILD_NOTES.md)
+gis/lidar_raw/
+
+# Meshy's loose texture maps (the .glb files embed them) and unused props
+assets/props/*_textures/
+assets/props/bush_sparse.glb
+assets/props/tree_crape_myrtle.glb
+
+# work/: everything is regenerable except the modding kit (the textured scan and its alignment)
+work/*
+!work/align.json
+!work/spawn.json
+!work/dense/
+work/dense/*
+!work/dense/textured.glb
+!work/dense/textured_0.png
+!work/dense/textured_1.png
+!work/flight_path.npz
