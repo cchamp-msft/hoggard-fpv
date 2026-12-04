@@ -32,7 +32,7 @@ OUT = ROOT / "assets" / "layout" / "courtyard.json"
 PLAN_FRAME = {"x": -40.8735056629227, "y": 1.1817448327285263, "yaw": 0.2701715121417022}   # work/spawn.json, v1
 
 FURNITURE = {   # L, W, H (m)
-    "bench_blue": (2.0, 0.7, 0.5),
+    "bench_blue": (2.7, 1.0, 0.5),
     "hitop_table": (0.9, 0.9, 1.05),
     "pergola": (2.8, 1.6, 2.7),
     "park_bench": (1.8, 0.7, 0.85),
@@ -46,33 +46,52 @@ col = lambda c: Y1 - c * (Y1 - Y0) / 26     # sketch columns 0 (north wall) .. 2
 
 
 def court2():
+    """Bridge courtyard. Positions were read off the footage with `parity.py pick` (2026-12-04), mostly from the two
+    near-nadir DJI frames v36_01732 and v36_02883; the pilot's sketch above gave the inventory."""
     p = []
-    for r, cols in ((1, (2, 5, 7, 9, 19, 24)), (2, (2, 24)), (6, (2,)), (7, (2,))):
-        p += [("shrub", row(r), col(c), 0.0, (1.3, 1.0)) for c in cols]
-    for r, cols in ((1, (12.5, 15.5, 21.5)), (4, (2, 24)), (6, (24,))):
-        p += [("bush", row(r), col(c), 0.0, (2.4, 1.9)) for c in cols]
-    p.append(("picnic_table_navy", row(5), col(7.5), 0.0, None))
-    p.append(("park_bench", row(4), col(18.5), 0.0, None))              # faces north, toward the path end
-    p.append(("tree_courtyard", row(7), col(5.5), 0.0, (5.0, 6.5)))
-    p.append(("tree_courtyard", row(7), col(18.5), 1.3, (4.6, 6.0)))
+    # big clipped bushes along the east wall, with small ones between
+    p += [("bush", 43.4, y, 0.0, (2.2, 1.8)) for y in (21.0, 23.1, 25.1, 30.1, 33.3)]
+    p += [("shrub", 43.8, 27.0, 0.0, (1.3, 1.0)), ("shrub", 41.5, 28.2, 0.0, (1.3, 1.0))]
+    # dark hedge mass in the south-east corner and along the south wall
+    p += [("bush", 42.2, 14.0, 0.0, (2.6, 1.9)), ("bush", 43.2, 16.2, 0.0, (2.0, 1.6)), ("bush", 43.3, 17.9, 0.0, (1.8, 1.5))]
+    p += [("shrub", 35.2, 13.9, 0.0, (1.4, 1.1)), ("shrub", 38.7, 13.9, 0.0, (1.6, 1.2))]
+    # north wall
+    p += [("bush", x, 34.6, 0.0, (2.0, 1.7)) for x in (21.1, 23.6, 26.0)]
+    p.append(("bush", 34.7, 35.0, 0.0, (2.2, 1.8)))
+    # low round groundcover bed south of the brick pad
+    p.append(("shrub", 32.3, 18.7, 0.0, (2.8, 0.6)))
+    # brick pad at the east end of the path, benches on three sides (two end to end along its east edge)
+    p.append(("park_bench", 30.0, 21.0, 0.0, None))
+    p.append(("park_bench", 30.0, 25.6, math.pi, None))
+    p.append(("park_bench", 31.3, 22.5, -math.pi / 2, None))
+    p.append(("park_bench", 31.3, 24.4, -math.pi / 2, None))
+    p.append(("picnic_table_navy", 36.6, 16.8, 0.0, None))
+    p.append(("picnic_table_navy", 23.0, 26.5, 0.0, None))
+    # the two trees by the bridge; crowns reach over the deck
+    p.append(("tree_courtyard", 23.0, 17.5, 0.0, (7.5, 7.5)))
+    p.append(("tree_courtyard", 21.6, 28.4, 1.3, (7.0, 7.0)))
     return p
 
 
 def court1():
     """Main courtyard (take-off at the south end, looking north)."""
     return [
-        ("bench_blue", 7.8, 6.4, 1.10, None),      # 3 low painted benches (the v1 'picnic tables' were these)
-        ("bench_blue", 11.2, 7.3, 1.15, None),
-        ("bench_blue", 10.2, 10.9, 1.17, None),
+        # 5 low painted benches in two diagonal rows (positions and 2.7 m length from DJI frame v36_00771)
+        ("bench_blue", 10.6, 12.1, 0.85, None),
+        ("bench_blue", 7.3, 11.0, 0.85, None),
+        ("bench_blue", 8.6, 7.2, 0.85, None),
+        ("bench_blue", 4.9, 6.1, 0.85, None),
+        ("bench_blue", 6.1, 2.4, 0.85, None),
         ("hitop_table", -3.5, 5.0, 0.3, None),
-        ("tree_courtyard", -7.5, 3.5, 0.6, (5.0, 5.5)),     # scraggly tree left of the take-off (lidar canopy 2-5 m)
+        ("tree_courtyard", -6.9, 3.3, 0.6, (3.2, 3.8)),     # two young trees at the kerb of the mulch strip (v36_00381)
+        ("tree_courtyard", -7.7, 6.9, 1.9, (3.0, 3.5)),
         # planting strip along the west building (lidar canopy x -14..-6, y 3..18; the scan made a dark mass of it)
         ("bush", -12.0, 6.0, 0.0, (2.4, 1.9)),
         ("tree_courtyard", -12.0, 11.5, 2.2, (4.5, 5.5)),
         ("bush", -12.0, 17.0, 0.0, (2.2, 1.8)),      # by the take-off spot; never in the footage, placed by description
-        ("pergola", -6.5, 12.5, 0.47, None),        # 2-post arbor over the deck, ~27 deg left of the take-off heading
-        ("bush", -8.8, 10.0, 0.0, (2.4, 1.9)),
-        ("tree_live_oak", -3.6, 31.2, 0.0, (8.0, 7.5)),   # the back cubby (scan blob centre), path loops around it
+        ("pergola", -8.0, 13.2, 0.47, None),        # arbor over a low timber deck; a second timber platform sits at
+                                                    # (-7.1, 9.7) with no prop yet
+        ("tree_live_oak", -3.2, 31.8, 0.0, (6.0, 6.0)),   # the back cubby; plain plaza around it in the footage
         ("bush", -7.0, 38.8, 0.0, (2.4, 1.9)),            # bushes on its back side (tall scan cells there)
         ("bush", -4.3, 37.6, 0.0, (2.4, 1.9)),
         ("bush", -1.6, 36.2, 0.0, (2.2, 1.8)),
@@ -84,8 +103,8 @@ def ring(cx, cy, r, n=28):
 
 
 PATHS = [   # plan polylines; material: brick | concrete
-    {"name": "court2_brick_path", "pts": [(19.0, col(13)), (row(4) + 0.6, col(13))], "width": 1.8, "material": "brick"},
-    {"name": "cubby_loop", "pts": ring(-3.6, 31.2, 3.4), "closed": True, "width": 1.2, "material": "concrete"},
+    {"name": "court2_brick_path", "pts": [(19.0, 23.7), (29.3, 23.7)], "width": 1.6, "material": "brick"},
+    {"name": "court2_brick_pad", "pts": [(30.25, 20.6), (30.25, 26.1)], "width": 2.2, "material": "brick"},
 ]
 
 # Main courtyard plaza (2026-12-04 flight review: the scanned floor was dark, blotchy, holed and full of shards).
@@ -123,7 +142,9 @@ GROUND = [  # flat textured patches (plan rectangles) laid at the local floor he
     {"name": "court2_lawn", "rect": (X0 - 0.2, Y0 - 0.2, X1 + 0.2, Y1 + 0.2), "material": "grass", "tile": 4.0},
     # draped: follows the lidar ground (the plaza falls ~0.3 m over 40 m) instead of one flat plane
     {"name": "court1_floor", "poly": COURT1_FLOOR, "material": "plaza", "tile": 8.0, "drape": True},
-    {"name": "spawn_stage", "rect": (-0.8, -3.2, 3.6, -0.2), "material": "plaza", "tile": 8.0, "raise": 0.3},
+    {"name": "spawn_stage", "rect": (-0.8, -3.2, 3.6, -0.2), "material": "blue_paint", "tile": 8.0, "raise": 0.3},
+    # mulch planting strip along the west building, kerb at x = -6.2
+    {"name": "west_mulch", "rect": (-13.2, 2.0, -6.2, 16.5), "material": "mulch", "tile": 8.0, "raise": 0.05},
     {"name": "stage_apron", "rect": (-3.0, -3.2, 4.5, 0.5), "material": "plaza", "tile": 8.0},
 ]
 

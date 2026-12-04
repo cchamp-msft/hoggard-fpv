@@ -114,6 +114,22 @@ scanned trees, bushes and benches are removed under the props.
   - "image_too_complex" (fluffy shrub concepts): ask for a clipped, simple silhouette.
   - Sparse twiggy trees and bushes read badly from above: ask for "a solid leafy mass".
 
+## Layout re-placed from footage (2026-12-04)
+
+The first layout came from a sketch and a top-down render. It was re-measured with `parity.py pick` on near-nadir
+DJI frames (`v36_01732`, `v36_02883` for the bridge courtyard; `v36_00771`, `v36_00381` for the main one) and
+checked with parity panels after each rebuild.
+- **Bridge courtyard:** bushes now follow the east, north and south walls. The brick path ends in a brick pad with
+  four benches on three sides. Two picnic tables, not one. The two trees by the bridge are 7 m crowns.
+- **Main courtyard:** five 2.7 m blue benches in two diagonal rows (was three 2.0 m ones). The take-off stage is
+  painted blue. The cubby tree is 6 m, not 8 m, and the ring path around it is gone: the footage shows plain plaza.
+  The west side is a mulch strip (kerb at plan x = -6.2) with two young trees; the pergola moved to (-8.0, 13.2).
+- **Not in the footage:** the hi-top table by the take-off spot. It stays where the pilot described it.
+- **No prop yet:** the low timber platform at (-7.1, 9.7) and the deck under the pergola.
+- **Use DJI frames for `pick`.** Picks from the FPV clip at shallow angles land 1-2 m off in the bridge courtyard:
+  the FPV part of the joint model sits at a slightly different height than the DJI part there.
+- `parity.py` had the plan rotation sign flipped in its first commit (labels and `--near` only; renders were right).
+
 ## Photo parity check (2026-12-04)
 
 Earlier previews were free-camera Blender renders with nothing beside them, so wrong placements and scan junk
