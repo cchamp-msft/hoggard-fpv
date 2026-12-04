@@ -70,6 +70,11 @@ $PY scripts/courtyard_layout.py && $PY scripts/scrub_scan.py && $PY scripts/buil
 - Don't claim a change works until this sequence has run to `export done`. Look at the result in game, or with
   a Blender render.
 - There is no CI and no test suite. The build sequence above is the check.
+- **Photo parity check:** `$PY scripts/parity.py all --n=12` renders `build/hoggard.blend` through the solved
+  camera of real video frames and writes real | level | overlay panels to `work/parity/`. Look at the panels
+  before calling a layout or scrub change done. `--near=x,y` (plan metres) picks the frames that look at one spot;
+  `parity.py pick <frame> u,v` turns a pixel in a frame into plan x,y for placing a prop. A free-camera render
+  with nothing next to it is not a check.
 - On Windows, set `PYTHONUTF8=1` (or pass `encoding="utf-8"`) when a script rewrites text files. The default
   cp1252 codec mangles the non-ASCII characters in the docs.
 

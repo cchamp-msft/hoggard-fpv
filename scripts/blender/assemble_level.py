@@ -219,6 +219,10 @@ def load_prop_mesh(kind, size=None, tex_px=None, trim_ground=False):
     for m in me.materials:
         m.name = f"prop_{kind}"
         nt = m.node_tree
+        # With the emission map gone the socket falls back to white at strength 1: the prop would glow.
+        for n in nt.nodes:
+            if n.type == "BSDF_PRINCIPLED":
+                n.inputs["Emission Strength"].default_value = 0.0
         for n in list(nt.nodes):
             img = getattr(n, "image", None)
             if n.type != "TEX_IMAGE" or img is None:

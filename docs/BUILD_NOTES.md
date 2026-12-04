@@ -114,6 +114,18 @@ scanned trees, bushes and benches are removed under the props.
   - "image_too_complex" (fluffy shrub concepts): ask for a clipped, simple silhouette.
   - Sparse twiggy trees and bushes read badly from above: ask for "a solid leafy mass".
 
+## Photo parity check (2026-12-04)
+
+Earlier previews were free-camera Blender renders with nothing beside them, so wrong placements and scan junk
+only showed up in game. `scripts/parity.py` renders `build/hoggard.blend` through the solved COLMAP camera of
+real frames (`work/dense/sparse` + `work/align.json`, undistorted pinhole views) and writes real | level |
+edge-overlay panels to `work/parity/`.
+- `parity.py all --n=12` samples the flights; `--near=x,y[,radius]` (plan metres) picks the frames looking at one
+  spot; `parity.py pick <frame> u,v` casts a frame pixel onto the level and prints plan x,y for prop placement.
+- It checks geometry and placement only. The game's lighting and collisions still need a flight.
+- First run found the Meshy props exporting `emissiveFactor [1,1,1]`: dropping the black emission map left the
+  socket at white, strength 1. `assemble_level.py` now sets the strength to 0.
+
 ## Artifact cleanup (2026-12-04, after the first in-game flight of v3_dressed)
 
 The pilot's flight clip showed scan junk everywhere. These changes are generic, so they carry to the reshoot:
