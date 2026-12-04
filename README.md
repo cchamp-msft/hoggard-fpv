@@ -18,8 +18,9 @@ You need The Zone FPV on Steam.
    `<Steam>/steamapps/common/The Zone FPV/custom_maps/`. The folder name must match the `.glb` name.
 3. In the game, go to **Play Offline → custom maps**.
 
-The `.glb` files are stored with Git LFS. Clone with LFS installed (`git lfs install`), or open the file on
-GitHub and use **Download raw file**. A plain "Download ZIP" only contains LFS pointer files.
+The easiest way is **Code → Download ZIP** on GitHub: it includes the real map files (about 1 GB for
+everything). To get a single map, open its `.glb` on GitHub and use **Download raw file**. To clone instead, set
+up Git LFS first (see [AGENTS.md](AGENTS.md#1-get-the-large-files-first-git-lfs)).
 
 You spawn on the small stage at the south end of the main courtyard, facing north. The bridge courtyard is to the
 east, across the elevated walkway.
