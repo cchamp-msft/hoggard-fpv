@@ -232,7 +232,14 @@ def scan_open_ground():
     arr = np.ascontiguousarray(m.T[::-1]).astype(np.uint8)          # row 0 = north
     tr = Affine(res, 0, x0, 0, -res, y0 + arr.shape[0] * res)
     polys = [shape(g) for g, v in features.shapes(arr, mask=arr > 0, transform=tr) if v]
-    u = unary_union(polys).buffer(-0.25, join_style=2)   # stay 25 cm off real walls the scan hugs
+    # stay 25 cm off real walls the scan hugs, and flatten the mask's 0.5 m staircase: it made zigzag walls
+    u = unary_union(polys).buffer(-0.25, join_style=2).simplify(0.55)
+    lay = ROOT / "assets" / "layout" / "courtyard.json"
+    if lay.exists():        # authored zones cut with their exact outline
+        import json
+        from shapely.geometry import Polygon
+        z = json.loads(lay.read_text())
+        u = unary_union([u] + [Polygon(q["poly"]) for q in z["clear"] + z.get("ground", [])]).buffer(0)
     print(f"scan open ground: {u.area:.0f} m^2")
     return u
 

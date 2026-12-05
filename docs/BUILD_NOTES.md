@@ -114,6 +114,23 @@ scanned trees, bushes and benches are removed under the props.
   - "image_too_complex" (fluffy shrub concepts): ask for a clipped, simple silhouette.
   - Sparse twiggy trees and bushes read badly from above: ask for "a solid leafy mass".
 
+## In-game review fixes (2026-12-04)
+
+From a flight recording of the structures build: leftover scan around the modelled pieces, and stub walls that
+zigzagged through the scan.
+- **Zigzag stub walls:** the open-ground cut followed a 0.5 m mask rotated against the buildings. The mask outline
+  is now simplified, and authored zones cut with their exact polygons (`build_env_data.scan_open_ground`).
+- **Bridge:** the walkway carries on about 10 m south of the span, between the roofs, over ground-floor rooms
+  (overhead frame v36_00757, lidar strip at 4.6 m). Deck and rails extended, brick block under it, scan cleared.
+- **Stair:** moved 0.7 m south and narrowed to 2.2 m (rails at y 25.9 / 28.1 in v36_00757 and v36_01000).
+- **Dais:** the scanned dais was lumpy and half cleared. Now modelled: lower level 0.55 m with its edge along
+  y 20.3 and the diagonal to (12.2, 18.4), upper platform 1.15 m at the stair foot, steps on the west, east and
+  plaza sides. Outline from the two overhead frames; step counts are estimates.
+- **Breezeway:** floor replaced with a draped plaza patch (the scan floor was black blotches); everything from
+  5.8 m up to the modelled ceiling is cleared wall to wall.
+- **Not addressed:** holes in scanned walls (the stub shows through), tatters on roof edges, and smeared wall
+  texture where the camera only saw a wall at a grazing angle. Those need footage, or a coverage rule in the scrub.
+
 ## Modelled structures (2026-12-04)
 
 Thin, shadowed or repetitive architecture (railings, undersides, stairs, ceilings) scans badly however much

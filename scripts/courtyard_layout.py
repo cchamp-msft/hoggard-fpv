@@ -148,10 +148,14 @@ CLEAR = [   # plan rectangles (x0, y0, x1, y1) or polygons: scan faces zmin..zma
     {"name": "spawn_tree", "rect": (-12.0, -1.0, -3.5, 7.5), "zmin": 0.25, "zmax": 9.0},
     {"name": "west_strip", "rect": (-13.2, 0.5, -10.5, 28.5), "zmin": 0.25, "zmax": 9.0},
     # bridge between the courtyards and its stair: scan above the walkway slab goes, SOLIDS replace it
-    {"name": "bridge", "rect": (14.1, 15.2, 19.4, 34.6), "zmin": 0.9, "zmax": 9.0},
-    {"name": "bridge_stair", "rect": (6.4, 26.0, 14.1, 29.3), "zmin": 1.45, "zmax": 9.0},
+    # (floor included: the raised dais west of the bridge and the slab under it are modelled too)
+    {"name": "dais", "poly": [(0.3, 18.0), (11.0, 18.0), (11.0, 14.9), (19.4, 14.9), (19.4, 34.6), (14.1, 34.6),
+                              (14.1, 29.8), (0.3, 29.8)], "zmin": -3.0, "zmax": 14.0},
+    # the walkway carries on south from the bridge into the building, over a planting bed (GROUND)
+    {"name": "bridge_south", "rect": (11.0, 3.8, 19.3, 14.9), "zmin": -3.0, "zmax": 14.0},
     # breezeway: scan shards hanging between head height and the modelled ceiling, away from the side walls
-    {"name": "breezeway_air", "rect": (-3.0, -32.0, 8.0, -2.0), "zmin": 4.2, "zmax": 9.0},
+    {"name": "breezeway_air", "rect": (-3.0, -32.0, 8.0, -3.2), "zmin": -3.0, "zmax": 9.0},
+    {"name": "breezeway_top", "rect": (-8.2, -33.0, 10.2, -1.6), "zmin": 5.8, "zmax": 9.5},
     # north-east service yard (lidar: open ground x 58..74, y 21..35, lane out to the north at x 67.5..74)
     {"name": "yard_ne", "poly": [(59.0, 22.0), (73.2, 22.0), (73.2, 49.0), (68.0, 49.0), (68.0, 34.8), (59.0, 34.8)],
      "zmin": -3.0, "zmax": 14.0},
@@ -169,6 +173,9 @@ GROUND = [  # flat textured patches (plan rectangles) laid at the local floor he
     {"name": "yard_ne", "poly": [(58.4, 21.4), (73.7, 21.4), (73.7, 50.0), (67.6, 50.0), (67.6, 35.3), (58.4, 35.3)],
      "material": "plaza", "tile": 8.0, "drape": True},
     {"name": "court3_lawn", "rect": (34.6, -21.8, 44.4, -6.4), "material": "grass", "tile": 4.0},
+    {"name": "bridge_south_bed", "rect": (12.0, 3.6, 14.7, 15.1), "material": "grass", "tile": 4.0},
+    # breezeway floor: the scan floor there was a patchwork of black blotches (in-game review 2026-12-04)
+    {"name": "breezeway_floor", "rect": (-3.2, -32.4, 8.4, -3.0), "material": "plaza", "tile": 8.0, "drape": True},
     {"name": "stage_apron", "rect": (-3.0, -3.2, 4.5, 0.5), "material": "plaza", "tile": 8.0},
 ]
 
@@ -247,23 +254,49 @@ def build_solids():
     # the scan). Brick piers on both edges: spacing estimated from f_01079 / v36_01370.
     _Z0 = _ground(22.0, 24.0)
     FL = 0.55                                   # walkway slab under the deck, two steps above the lawn
-    box("bridge_deck", 14.5, 14.6, 18.95, 35.2, 3.95, 4.6, "concrete")
-    box("bridge_beam_w", 14.5, 14.6, 14.95, 35.2, 3.55, 3.95, "concrete")
-    box("bridge_beam_e", 18.5, 14.6, 18.95, 35.2, 3.55, 3.95, "concrete")
+    # South of y 14.6 the walkway runs on between the roofs to a door at y ~4 (v36_00757, lidar strip at 4.6 m).
+    box("bridge_deck", 14.5, 4.0, 18.95, 35.2, 3.95, 4.6, "concrete")
+    box("bridge_beam_w", 14.5, 4.0, 14.95, 35.2, 3.55, 3.95, "concrete")
+    box("bridge_beam_e", 18.5, 4.0, 18.95, 35.2, 3.55, 3.95, "concrete")
+    box("bridge_south_block", 14.5, 3.8, 19.3, 14.6, -0.3, 3.95, "brick")   # ground-floor rooms under it (v36_02250)
     for i, y in enumerate((16.6, 21.2, 25.6, 29.0, 33.2)):
         box(f"bridge_pier_w{i}", 14.42, y - 0.3, 15.02, y + 0.3, FL - 0.2, 3.55, "brick")
         box(f"bridge_pier_e{i}", 18.43, y - 0.3, 19.03, y + 0.3, FL - 0.2, 3.55, "brick")
-    rail("bridge_rail_e", [(18.88, 14.7, 4.6), (18.88, 35.1, 4.6)])
-    rail("bridge_rail_w0", [(14.57, 14.7, 4.6), (14.57, 26.4, 4.6)])
-    rail("bridge_rail_w1", [(14.57, 29.0, 4.6), (14.57, 35.1, 4.6)])
+    rail("bridge_rail_e", [(18.88, 10.8, 4.6), (18.88, 35.1, 4.6)])
+    rail("bridge_rail_w0", [(14.57, 4.1, 4.6), (14.57, 25.9, 4.6)])
+    rail("bridge_rail_w1", [(14.57, 28.1, 4.6), (14.57, 35.1, 4.6)])
     # Stair from the deck down west to the upper dais (1.1 m), with a landing at 2.9 m: heights and runs from the
     # lidar profile along plan y = 27, moved 1.1 m east with the deck.
-    stairs("bridge_stair_up", (11.3, 27.7), (14.5, 27.7), 2.6, 2.9, 4.6, 10)
-    box("bridge_stair_landing", 10.1, 26.4, 11.3, 29.0, 2.62, 2.9, "concrete")
-    box("bridge_stair_pier", 10.35, 26.6, 11.05, 28.8, 0.5, 2.62, "concrete")
-    stairs("bridge_stair_low", (6.6, 27.7), (10.1, 27.7), 2.6, 1.1, 2.9, 10)
-    for sy, tag in ((26.43, "s"), (28.97, "n")):
-        rail(f"bridge_stair_rail_{tag}", [(6.6, sy, 1.1), (10.1, sy, 2.9), (11.3, sy, 2.9), (14.5, sy, 4.6)], h=0.95)
+    # Plan position from the overhead frames v36_00757 / v36_01000 (`pick --z`): rails at y 25.9 and 28.1, foot
+    # at x 7.2 on the upper dais.
+    SY, SW, TOP = 27.0, 2.2, 1.15
+    stairs("bridge_stair_up", (11.3, SY), (14.5, SY), SW, 2.9, 4.6, 10)
+    box("bridge_stair_landing", 10.1, SY - SW / 2, 11.3, SY + SW / 2, 2.62, 2.9, "concrete")
+    box("bridge_stair_pier", 10.35, SY - SW / 2 + 0.2, 11.05, SY + SW / 2 - 0.2, 0.5, 2.62, "concrete")
+    stairs("bridge_stair_low", (7.2, SY), (10.1, SY), SW, TOP, 2.9, 10)
+    rail("bridge_stair_rail_s", [(7.2, 25.93, TOP), (10.1, 25.93, 2.9), (11.3, 25.93, 2.9), (14.5, 25.93, 4.6)], h=0.95)
+    rail("bridge_stair_rail_n", [(0.5, 28.07, 0.0), (1.4, 28.07, FL), (2.9, 28.07, FL), (3.9, 28.07, TOP),
+                                 (7.2, 28.07, TOP), (10.1, 28.07, 2.9), (11.3, 28.07, 2.9), (14.5, 28.07, 4.6)], h=0.95)
+
+    # Raised dais in the plaza's north-east corner, from the same two overhead frames; levels from the lidar.
+    # Lower level 0.55 m: edge along y 20.3, a diagonal to (12.2, 18.4), then south under the bridge side; it
+    # carries on under the bridge as the walkway slab. Upper platform 1.15 m at the stair foot. Step counts are
+    # estimates (two risers to the lower level, three more to the platform).
+    box("dais_w", 1.4, 20.3, 8.0, 31.5, -0.3, FL, "concrete")
+    prism("dais_mid", [(8.0, 20.3), (12.2, 18.4), (12.2, 31.5), (8.0, 31.5)], -0.3, FL, "concrete")
+    box("dais_e", 12.2, 15.3, 19.2, 35.0, -0.3, FL, "concrete")
+    edge = [(1.4, 20.3), (8.0, 20.3), (12.2, 18.4), (12.2, 15.3), (19.2, 15.3)]
+    for i, (a, b) in enumerate(zip(edge[:-1], edge[1:])):     # lower step: 0.35 m outside the edge
+        prism(f"dais_step_{i}", strip(a, b, 0.7), -0.3, FL / 2, "concrete")
+    box("dais_step_w0", 0.5, 20.3, 1.4, 28.15, -0.3, FL / 2, "concrete")
+    box("dais_step_w1", 0.95, 20.3, 1.4, 28.15, -0.3, FL, "concrete")
+    box("dais_top", 3.9, 22.6, 7.2, 28.15, -0.3, TOP, "concrete")
+    for i in range(2):                                        # west flight, landing to platform
+        box(f"dais_top_w{i}", 2.9 + 0.33 * (i + 1), 22.6, 3.9, 28.15, -0.3, FL + (TOP - FL) * (i + 1) / 3, "concrete")
+        box(f"dais_top_e{i}", 7.2, 23.1, 8.6 - 0.47 * (i + 1), 25.8, -0.3, FL + (TOP - FL) * (i + 1) / 3, "concrete")
+    # plaza apron in front of the steps (the scan floor there went with the dais)
+    box("dais_apron", 0.2, 17.9, 12.4, 20.5, -0.3, 0.02, "concrete")
+    box("dais_apron_e", 10.9, 14.8, 12.4, 17.9, -0.3, 0.02, "concrete")
 
     # Covered walkway along the cafeteria's south side (bus loop). Canopy outline and 3.45 m top from the lidar;
     # it runs 4.5 deg off the plan x axis. Platform height, piers, steps and guard rails are read off a street
