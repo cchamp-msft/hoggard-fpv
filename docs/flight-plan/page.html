@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hoggard reshoot checklist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday field tool, used one-handed in sun on a school campus
+   IDEA a pilot's kneeboard: an aerial photo per area with the lines to fly drawn on it, a slate per flight below
+   PICTURE the real campus from above, each flight a coloured line with an arrow, blue for the 360 rig and orange for the Avata
+   COLOUR white / near-black ink, 360 blue #2563eb, Avata orange #ff5a1f, red hatching for no-fly, amber for "only if empty"
+   TYPE Barlow Semi Condensed (signage) + Barlow
+   LAYOUT laptop: map left (sticky), flights right; phone: map sticks under the header while you scroll its flights */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111315);--ink:light-dark(#141414,#f1f1ee);--mute:light-dark(#585d64,#a6aab0);--line:light-dark(#d6d8db,#30353a);--card:light-dark(#f3f3f1,#1b1e21);--rig:light-dark(#2563eb,#5b8cff);--avata:#ff5a1f;--acct:light-dark(#b93d0a,#ff8a5c);--no:#e5243b;--busy:#f5a300;--hdr:118px}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+html{scroll-padding-top:calc(var(--hdr) + 8px)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0px)}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(24px,6vw,38px)}
+h2{font-size:clamp(24px,4.5vw,32px)}
+h3{font-size:20px}
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 6px max(14px,env(safe-area-inset-left,0px))}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.row h1{margin-right:auto}
+.tally{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{font-size:14px;padding:2px 10px;border-radius:99px;background:var(--card);color:var(--mute);white-space:nowrap}
+.pill.ok{color:var(--ink)}
+.pill.warn{background:color-mix(in srgb,var(--avata) 18%,var(--bg));color:var(--acct)}
+.key{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;color:var(--mute);margin-top:2px}
+.key b{color:var(--ink);font-weight:600}
+.sw{display:inline-block;width:22px;height:5px;border-radius:3px;vertical-align:middle;margin-right:5px}
+nav{display:flex;gap:2px;overflow-x:auto;margin:4px -4px 0;scrollbar-width:none}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;padding:6px 10px;border-radius:8px;min-height:40px;display:flex;align-items:center;gap:6px}
+nav a:hover,nav a:focus-visible{background:var(--card)}
+.band{padding:18px max(14px,env(safe-area-inset-right,0px)) 26px max(14px,env(safe-area-inset-left,0px));max-width:1280px;margin:0 auto}
+.lede{color:var(--mute);margin:4px 0 12px;max-width:66ch}
+.sec{padding-top:26px;border-top:2px solid var(--line);margin-top:26px}
+.sec:first-child{border-top:0;margin-top:0;padding-top:0}
+.sechead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sechead .cnt{margin-left:auto}
+.num{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);font:700 15px "Barlow Semi Condensed",sans-serif;flex:none}
+.num.full{background:var(--avata);color:#fff}
+.cnt{font-variant-numeric:tabular-nums;color:var(--mute);font-size:15px;white-space:nowrap}
+.facts{display:grid;gap:4px;margin:4px 0 10px;font-size:15px}
+.facts span{color:var(--mute)}
+.two{display:grid;gap:14px}
+@media(min-width:960px){.two{grid-template-columns:minmax(0,11fr) minmax(0,9fr);align-items:start}}
+.mapwrap{position:sticky;top:var(--hdr);z-index:5;background:var(--bg);padding:4px 0 6px}
+@media(min-width:960px){.mapwrap{padding:0}}
+.scroller{position:relative;overflow:auto;border-radius:12px;overscroll-behavior:contain;scrollbar-width:thin}
+.zoom{position:absolute;left:8px;top:8px;z-index:2;min-width:44px;min-height:40px;border-radius:9px;border:0;background:rgba(20,20,20,.82);color:#fff;font:700 15px Barlow,sans-serif;cursor:pointer}
+.mapbox{position:relative}
+.fig{position:relative;background:var(--card);border-radius:12px;overflow:hidden;touch-action:manipulation}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fig text{font:700 12px Barlow,sans-serif}
+.maphint{font-size:13px;color:var(--mute);margin:4px 2px 0;display:flex;gap:10px;flex-wrap:wrap}
+.legend{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:2px}
+@media(min-width:700px){.legend{grid-template-columns:1fr 1fr;column-gap:18px}}
+.legend a{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:6px 4px;color:var(--ink);text-decoration:none;border-radius:8px}
+.legend a:hover{background:var(--card)}
+.bar{grid-column:2/4;height:5px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--avata);width:0}
+.item{border-top:1px solid var(--line);display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:4px 10px;padding:9px 0;align-items:start}
+.item:last-child{border-bottom:1px solid var(--line)}
+.item.sel{background:color-mix(in srgb,var(--card) 70%,transparent);box-shadow:-6px 0 0 var(--card),6px 0 0 var(--card)}
+.chk{width:44px;height:44px;border:2.5px solid var(--ink);border-radius:10px;background:transparent;cursor:pointer;display:grid;place-items:center;padding:0}
+.chk svg{width:24px;height:24px;opacity:0}
+.chk[aria-pressed=true]{background:var(--avata);border-color:var(--avata)}
+.chk[aria-pressed=true] svg{opacity:1}
+.body{cursor:pointer;border-radius:6px}
+.t{font-weight:600;font-size:17px;line-height:1.3;padding-top:1px}
+.item.on .t .tx{text-decoration:line-through;text-decoration-color:var(--avata);text-decoration-thickness:2px}
+.tag{display:inline-block;font:700 13px "Barlow Semi Condensed",sans-serif;color:#fff;border-radius:5px;padding:0 6px;margin-right:6px;vertical-align:1px}
+.tag.rig{background:var(--rig)}.tag.avata{background:var(--avata)}
+.alt{font-weight:600;color:var(--ink)}
+.d{color:var(--mute);font-size:15px}
+.stamp{font-size:14px;color:var(--acct);font-weight:600;font-variant-numeric:tabular-nums}
+.more{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;min-height:44px;padding:0 10px;font:600 15px Barlow,sans-serif;cursor:pointer}
+.more[aria-expanded=true]{background:var(--card)}
+.det{grid-column:1/-1;background:var(--card);border-radius:12px;padding:12px;display:grid;gap:12px;margin-top:4px}
+.det[hidden]{display:none}
+.lab{font-size:14px;font-weight:600;color:var(--mute);display:block;margin-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;min-height:40px;padding:0 14px;font:500 15px Barlow,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input,textarea{font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:9px;padding:9px 11px;width:100%;min-height:44px}
+textarea{min-height:70px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,.body:focus-visible{outline:3px solid var(--avata);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px}
+.dims{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:10px}
+.panel{background:var(--card);border-radius:14px;padding:14px;display:grid;gap:14px;margin-top:10px}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:10px;min-height:48px;padding:0 18px;font:600 16px Barlow,sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.danger{background:var(--avata);color:#fff}
+pre{background:var(--card);border-radius:12px;padding:12px;overflow-x:auto;font-size:13px;line-height:1.45;max-height:360px;white-space:pre-wrap;overflow-wrap:anywhere}
+.note{font-size:14px;color:var(--mute)}
+ul.tips{margin:6px 0 0;padding-left:20px;color:var(--mute);font-size:15px}
+.opt{font-size:12px;font-weight:700;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:6px;vertical-align:2px}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .4s ease}.chk{transition:background .15s}}
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <div class="row">
+    <h1>Hoggard flight plan</h1>
+    <span class="tally" id="tally"></span>
+    <span class="pill" id="status">Saved on this phone</span>
+  </div>
+  <div class="key"><span><i class="sw" style="background:var(--rig)"></i><b>360 rig</b></span><span><i class="sw" style="background:var(--avata)"></i><b>Avata 2</b></span><span>Labels: flight · height in ft above the ground</span></div>
+  <nav aria-label="Sections" id="nav"></nav>
+</header>
+
+<main class="band">
+  <section class="sec" id="site">
+    <h2>Whole campus</h2>
+    <p class="lede">Eight areas, each with its own map below. Tap an area to jump to it. Blue lines are for the 360 rig, orange lines for the Avata. The arrow shows which way to fly. A line with two arrows is out and back.</p>
+    <div class="two">
+      <div><div class="fig" id="fig-all"><svg role="img" aria-label="Aerial photo of the campus with the eight flight areas and every planned flight line"></svg></div>
+        <p class="maphint"><span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--no) 0 3px,transparent 3px 6px)"></i>Don't overfly (roads, houses)</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--busy) 0 3px,transparent 3px 6px)"></i>Only if nobody's there</span></p></div>
+      <div><ul class="legend" id="legend"></ul></div>
+    </div>
+  </section>
+
+  <section class="sec" id="session">
+    <h2>Before flying</h2>
+    <p class="lede">Tick these off at the site. The session details tell processing which settings and light each clip was shot in.</p>
+    <div id="pf"></div>
+    <div class="panel">
+      <div class="grid2">
+        <label><span class="lab">Date</span><input id="s-date" type="date" data-id="session" data-f="date"></label>
+        <label><span class="lab">Start time</span><input id="s-start" type="time" data-id="session" data-f="start"></label>
+        <label><span class="lab">End time</span><input id="s-end" type="time" data-id="session" data-f="end"></label>
+        <label><span class="lab">Crew (pilot, spotter)</span><input id="s-crew" data-id="session" data-f="crew" autocomplete="off"></label>
+      </div>
+      <div><span class="lab">Light</span><div class="chips" id="ch-light"></div></div>
+      <div><span class="lab">Wind</span><div class="chips" id="ch-wind"></div></div>
+      <div><span class="lab">Osmo 360 on the rig</span>
+        <div class="grid2">
+          <label><span class="lab">Resolution and fps</span><input id="c2-res" data-id="session" data-f="c2res" placeholder="8K 30"></label>
+          <label><span class="lab">Shutter / ISO</span><input id="c2-sh" data-id="session" data-f="c2sh"></label>
+          <label><span class="lab">White balance (K)</span><input id="c2-wb" data-id="session" data-f="c2wb" inputmode="numeric" placeholder="5600"></label>
+          <label><span class="lab">Mounted (which way up)</span><input id="c2-mount" data-id="session" data-f="c2mount"></label>
+        </div></div>
+      <div><span class="lab">Avata 2 camera</span>
+        <div class="grid2">
+          <label><span class="lab">Resolution and fps</span><input id="c1-res" data-id="session" data-f="c1res" placeholder="4K 60"></label>
+          <label><span class="lab">Shutter</span><input id="c1-sh" data-id="session" data-f="c1sh" placeholder="1/500"></label>
+          <label><span class="lab">ISO</span><input id="c1-iso" data-id="session" data-f="c1iso" inputmode="numeric"></label>
+          <label><span class="lab">White balance (K)</span><input id="c1-wb" data-id="session" data-f="c1wb" inputmode="numeric" placeholder="5600"></label>
+          <label><span class="lab">FOV / mode</span><input id="c1-fov" data-id="session" data-f="c1fov" placeholder="Wide, EIS off"></label>
+        </div></div>
+      <label><span class="lab">Clock sync (the phone time you filmed at the start of each card)</span><input id="s-sync" data-id="session" data-f="sync" placeholder="Card A 10:02:15, card B …"></label>
+      <label><span class="lab">Session notes</span><textarea id="s-notes" data-id="session" data-f="notes" placeholder="Anything unusual: events on the track, cars in the courtyard, sprinklers…"></textarea></label>
+    </div>
+  </section>
+
+  <div id="sections"></div>
+
+  <section class="sec" id="crew">
+    <h2>Ground crew</h2>
+    <p class="lede">Tape-measure and phone-photo jobs. They turn props from guesses into the real thing.</p>
+    <div class="row" style="justify-content:flex-start;margin:6px 0 4px"><span class="lab" style="margin:0">Units</span><div class="chips" id="ch-units"></div></div>
+    <div id="meas"></div>
+  </section>
+
+  <section class="sec" id="log">
+    <h2>Log</h2>
+    <p class="lede">Everything is saved as you go. Copy it into a chat or a note when you're done, or just tell Claude to read it.</p>
+    <div class="row" style="justify-content:flex-start">
+      <button class="btn" id="copy" type="button">Copy log</button>
+      <button class="btn ghost" id="reset" type="button">Reset all</button>
+    </div>
+    <p class="note" id="copied" aria-live="polite"></p>
+    <pre id="preview"></pre>
+  </section>
+</main>
+
+<script type="application/json" id="plan">/*PLAN*/</script>
+<script>
+{
+const PLAN=JSON.parse(document.getElementById('plan').textContent);
+const SECS=PLAN.sections;
+const ANCHOR={c:[-45,22],r:[-112,-30],n:[25,78],s:[0,-62],w:[-100,42],t:[-50,205],k:[125,205],f:[-112,-82]};
+const CRAFT={rig:'360 rig',avata:'Avata 2'};
+const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const PF=[
+  ['pf-air','Airspace checked (B4UFLY / LAANC). ILM airport is about 4.3 nm north'],
+  ['pf-rid','Remote ID on for both craft'],
+  ['pf-ok','School OK for today; spotter with the pilot for every goggles flight'],
+  ['pf-bat','Batteries charged (rig, Avata, goggles, radio, Osmo 360, phone)'],
+  ['pf-sd','SD cards formatted, enough space'],
+  ['pf-lens','Lenses wiped'],
+  ['pf-eis','EIS / RockSteady off on the Avata'],
+  ['pf-exp','Exposure and white balance locked; shutter 1/500 or faster'],
+  ['pf-360','Osmo 360 recording full 360 (not reframed)'],
+  ['pf-clk','Clocks set; phone clock filmed at the start of each card'],
+];
+const MEAS=[
+  {id:'m-cw',name:'Road-side covered walkway (front of school)',f:[['L','Length'],['W','Depth'],['H','Height to roof edge'],['S','Post spacing']],x:'Roof shape and post size'},
+  {id:'m-b1',name:'Blue slab bench 1 (nearest the stage)',f:[['L','Length'],['W','Width'],['H','Height']]},
+  {id:'m-b2',name:'Blue slab bench 2',f:[['L','Length'],['W','Width'],['H','Height']]},
+  {id:'m-b3',name:'Blue slab bench 3',f:[['L','Length'],['W','Width'],['H','Height']]},
+  {id:'m-ht',name:'Blue hi-top table by the take-off spot',f:[['L','Top length'],['W','Top width'],['H','Height']],x:'Distance and direction from the stage'},
+  {id:'m-pg',name:'Pergola',f:[['S','Post spacing'],['H','Height'],['B','Beam length']]},
+  {id:'m-pt',name:'Picnic table (bridge courtyard)',f:[['L','Length'],['W','Width incl. seats'],['H','Table height']]},
+  {id:'m-pb',name:'Park bench (bridge courtyard)',f:[['L','Length'],['S','Seat height'],['B','Back height']],x:'Which way it faces'},
+  {id:'m-st',name:'Take-off stage',f:[['L','Length'],['W','Depth'],['H','Height']],x:'Where the handrail runs'},
+  {id:'m-da',name:'Dais with steps (north end of the main courtyard)',f:[['L','Length'],['W','Depth'],['H','Step height'],['N','Number of steps']]},
+  {id:'m-in',name:'Inner courtyard (aerial only today)',f:[['L','Length'],['W','Width'],['H','Wall height']],x:'What’s in it; photos of each wall'},
+  {id:'m-pa',name:'Tree-facing patio (north side)',f:[['L','Length'],['W','Width']],x:'Tables, benches, anything fixed'},
+  {id:'m-t1',name:'Cubby tree (behind the plaza)',f:[['H','Height (estimate)'],['C','Crown width']],x:'Species, if known'},
+  {id:'m-t2',name:'Bridge courtyard tree, north of the path',f:[['H','Height (estimate)'],['C','Crown width']],x:'Species, if known'},
+  {id:'m-t3',name:'Bridge courtyard tree, south of the path',f:[['H','Height (estimate)'],['C','Crown width']],x:'Species, if known'},
+  {id:'m-lay',name:'Bridge courtyard layout check',f:[['P','Path length from the bridge'],['B','Bench, distance from bridge'],['T','Picnic table, distance from bridge']],x:'Anything different from the sketch'},
+];
+const QUAL=[['good','Good'],['ok','Usable'],['redo','Redo'],['skip','Skipped']];
+const PPL=[['none','No people'],['few','A few'],['many','Many']];
+const LIGHT=['Overcast','Bright overcast','Sunny','Mixed','Golden hour'];
+const WIND=['Calm','Light','Gusty'];
+const ALLP=SECS.flatMap(s=>s.paths.map(p=>p.id));
+const KEY='hoggard-flightplan-v1';
+const pad=n=>String(n).padStart(2,'0');
+const now=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const $=s=>document.querySelector(s);
+const m=ft=>Math.round(+ft/3.281);
+
+let S={items:{}};
+try{const raw=JSON.parse(localStorage.getItem(KEY)||'null');if(raw&&raw.items)S=raw}catch(e){}
+const it=id=>S.items[id]||(S.items[id]={});
+const done=id=>!!S.items[id]?.done;
+let sel=null;   // selected path id
+
+/* ---------- static markup ---------- */
+const chipRow=(id,f,opts)=>opts.map(o=>{const[v,l]=Array.isArray(o)?o:[o,o];return `<button type="button" class="chip" data-id="${id}" data-f="${f}" data-v="${v}" aria-pressed="false">${l}</button>`}).join('');
+const row=(id,title,sub,det,tag)=>`<div class="item" id="it-${id}"><button type="button" class="chk" data-id="${id}" aria-pressed="false" aria-label="Done: ${title}">${CHECK}</button><div class="body"${tag?` data-sel="${id}" tabindex="0" role="button" aria-label="Show ${id} on the map"`:''}><div class="t">${tag||''}<span class="tx">${title}</span></div>${sub?`<div class="d">${sub}</div>`:''}<div class="stamp" data-stamp="${id}"></div></div>${det?`<button type="button" class="more" aria-expanded="false" aria-controls="det-${id}">Details</button><div class="det" id="det-${id}" hidden>${det}</div>`:'<span></span>'}</div>`;
+const flightDet=p=>`<div class="grid2"><label><span class="lab">Clip / file name</span><input id="${p.id}-clip" data-id="${p.id}" data-f="clip" autocomplete="off" placeholder="${p.craft==='rig'?'CAM_0042':'DJI_0042'}"></label>
+<label><span class="lab">Flown at (ft, roughly)</span><input id="${p.id}-alt" data-id="${p.id}" data-f="alt" inputmode="numeric" placeholder="${p.ft}"></label>
+<label><span class="lab">Takes</span><input id="${p.id}-takes" data-id="${p.id}" data-f="takes" inputmode="numeric" placeholder="1"></label>
+<label><span class="lab">Battery #</span><input id="${p.id}-bat" data-id="${p.id}" data-f="bat" autocomplete="off"></label></div>
+<div><span class="lab">Quality</span><div class="chips">${chipRow(p.id,'q',QUAL)}</div></div>
+<div><span class="lab">People in frame</span><div class="chips">${chipRow(p.id,'ppl',PPL)}</div></div>
+<div><span class="lab">Flown with the other craft instead</span><div class="chips">${chipRow(p.id,'swap',[['yes',p.craft==='rig'?'Flown with the Avata':'Flown with the 360 rig']])}</div></div>
+<label><span class="lab">Notes</span><textarea id="${p.id}-notes" data-id="${p.id}" data-f="notes" placeholder="Wind at the corner, battery swap mid-line…"></textarea></label>`;
+
+$('#nav').innerHTML=`<a href="#site">Campus</a><a href="#session">Before</a>`+SECS.map((s,i)=>`<a href="#sec-${s.id}"><span class="num" data-nnum="${s.id}" style="width:22px;height:22px;font-size:13px">${i+1}</span>${s.name.split(' (')[0]}</a>`).join('')+`<a href="#crew">Ground crew</a><a href="#log">Log</a>`;
+$('#legend').innerHTML=SECS.map((s,i)=>`<li><a href="#sec-${s.id}"><span class="num" data-lnum="${s.id}">${i+1}</span><span>${s.name}</span><span class="cnt" data-lcnt="${s.id}"></span><span class="bar"><i data-lbar="${s.id}"></i></span></a></li>`).join('');
+$('#pf').innerHTML=PF.map(([id,t])=>row(id,t,'','')).join('');
+$('#sections').innerHTML=SECS.map((s,i)=>{
+  const avoid=s.avoid.map(a=>a.label).join(' · ');
+  return `<section class="sec" id="sec-${s.id}"><div class="sechead"><span class="num" data-snum="${s.id}">${i+1}</span><h2>${s.name}</h2><span class="cnt" data-scnt="${s.id}"></span></div>
+  <p class="lede">${s.blurb}</p>
+  <div class="facts"><div><span>Watch for:</span> ${s.obstacles}</div>${avoid?`<div><span>Keep off:</span> ${avoid}</div>`:''}<div><span>Take off:</span> near the H on the map</div></div>
+  <div class="two"><div class="mapwrap"><div class="mapbox"><div class="scroller"><div class="fig" id="fig-${s.id}"><svg role="img" aria-label="Aerial photo of ${s.name} with its flight lines"></svg></div></div><button type="button" class="zoom" data-zoom="${s.id}" aria-pressed="false" aria-label="Zoom the map">2×</button></div><p class="maphint">Tap a line or a flight below to highlight it. 2× zooms in; drag to pan.</p></div>
+  <div>${s.paths.map(p=>row(p.id,p.title,`<span class="alt">${p.hover?'Hover ':''}${p.ft} ft</span> (${m(p.ft)} m) · ${CRAFT[p.craft]}${p.back?' · out and back':p.loop?' · loop':''}${p.opt?'<span class="opt">OPTIONAL</span>':''}<br>${p.how}`,flightDet(p),`<span class="tag ${p.craft}">${p.id}</span>`)).join('')}
+  ${s.notes.length?`<ul class="tips">${s.notes.map(n=>`<li>${n}</li>`).join('')}</ul>`:''}</div></div></section>`}).join('');
+$('#meas').innerHTML=MEAS.map(x=>row(x.id,x.name,'',`<div class="dims">${x.f.map(([f,l])=>`<label><span class="lab">${l} <span data-unit="${f==='N'?'':'1'}"></span></span><input id="${x.id}-${f}" data-id="${x.id}" data-f="${f}" inputmode="decimal" autocomplete="off"></label>`).join('')}</div>
+<div><span class="lab">Photos</span><div class="chips">${chipRow(x.id,'photo',[['front','Front taken'],['angle','45° taken'],['both','Both taken']])}</div></div>
+${x.x?`<label><span class="lab">${x.x}</span><input id="${x.id}-x" data-id="${x.id}" data-f="x" autocomplete="off"></label>`:''}
+<label><span class="lab">Notes</span><textarea id="${x.id}-notes" data-id="${x.id}" data-f="notes"></textarea></label>`)).join('');
+$('#ch-light').innerHTML=chipRow('session','light',LIGHT);
+$('#ch-wind').innerHTML=chipRow('session','wind',WIND);
+$('#ch-units').innerHTML=chipRow('session','units',[['m','Metres'],['ft','Feet']]);
+
+/* ---------- maps ---------- */
+const SVGNS='http://www.w3.org/2000/svg';
+const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function polyLen(P){let L=0;for(let i=1;i<P.length;i++)L+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);return L}
+function offset(P,d){const n=P.length;return P.map((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)];const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;return[p[0]-dy/L*d,p[1]+dx/L*d]})}
+function trimEnd(P,t){const out=P.slice();while(out.length>1&&t>0){const a=out[out.length-2],b=out[out.length-1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L>t){out[out.length-1]=[b[0]-(b[0]-a[0])/L*t,b[1]-(b[1]-a[1])/L*t];break}out.pop();t-=L}return out}
+function head(P,size,col){const n=P.length;if(n<2)return'';const b=P[n-1];let a=P[n-2];for(let i=n-2;i>=0;i--){a=P[i];if(Math.hypot(b[0]-a[0],b[1]-a[1])>2)break}
+  const ang=Math.atan2(b[1]-a[1],b[0]-a[0]),c=Math.cos(ang),s=Math.sin(ang);const pt=(x,y)=>(b[0]+x*c-y*s).toFixed(1)+','+(b[1]+x*s+y*c).toFixed(1);
+  return `<polygon points="${pt(2,0)} ${pt(-size,-size*.62)} ${pt(-size*.6,0)} ${pt(-size,size*.62)}" style="fill:${col};stroke:#fff;stroke-width:1.5;stroke-linejoin:round"/>`}
+function chevrons(P,every,col){let out='',acc=every*.6;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);let t=acc;while(t<L-8){const x=a[0]+(b[0]-a[0])*t/L,y=a[1]+(b[1]-a[1])*t/L,ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;out+=`<path d="M-3.5,-4 L2,0 L-3.5,4" transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${ang.toFixed(0)})" style="fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/>`;t+=every}acc=t-L}return out}
+const pline=(P,st)=>`<polyline points="${P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" style="fill:none;stroke-linecap:round;stroke-linejoin:round;${st}"/>`;
+
+function draw(fig,b,img,paths,avoids,o){
+  const svg=fig.querySelector('svg');const z=ZOOM[o.key]||1,box=fig.parentElement.clientWidth||fig.clientWidth;fig.style.width=(z*100)+'%';const W=box*z;if(!W)return;
+  const w=b[1]-b[0],h=b[3]-b[2];const maxH=o.overview?Math.max(320,innerHeight*.78):Math.max(260,(innerWidth>=960?innerHeight-140:innerHeight*.46));
+  const H=Math.min(W*h/w,maxH*z);fig.style.height=H+'px';fig.parentElement.style.maxHeight=Math.min(H,maxH)+'px';PROJ[o.key]=T0=>[ox+(T0[0]-b[0])*s,oy+(b[3]-T0[1])*s];
+  const s=Math.min(W/w,H/h),ox=(W-w*s)/2,oy=(H-h*s)/2,X=x=>ox+(x-b[0])*s,Y=y=>oy+(b[3]-y)*s,T=p=>[X(p[0]),Y(p[1])];
+  const rig='var(--rig)',av='var(--avata)',col=p=>p.craft==='rig'?rig:av;
+  let g=`<defs><pattern id="hn-${o.key}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="7" style="fill:var(--no);fill-opacity:.55"/></pattern><pattern id="hb-${o.key}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="7" style="fill:var(--busy);fill-opacity:.6"/></pattern><clipPath id="cl-${o.key}"><rect x="${ox}" y="${oy}" width="${w*s}" height="${h*s}"/></clipPath></defs>`;
+  g+=`<image href="${img}" x="${ox}" y="${oy}" width="${w*s}" height="${h*s}" preserveAspectRatio="none"/><rect x="${ox}" y="${oy}" width="${w*s}" height="${h*s}" style="fill:#fff;fill-opacity:.12"/><g clip-path="url(#cl-${o.key})">`;
+  avoids.forEach(a=>{const P=a.poly.map(T);const busy=a.kind==='busy';g+=`<polygon points="${P.map(p=>p.join(',')).join(' ')}" style="fill:url(#${busy?'hb':'hn'}-${o.key});stroke:${busy?'var(--busy)':'var(--no)'};stroke-width:2"/>`});
+  if(!o.overview)avoids.forEach(a=>{const P=a.poly.map(T).filter(p=>p[0]>ox+40&&p[0]<ox+w*s-40&&p[1]>oy+16&&p[1]<oy+h*s-10);if(!P.length)return;const cx=P.reduce((t,p)=>t+p[0],0)/P.length,cy=P.reduce((t,p)=>t+p[1],0)/P.length;
+    g+=`<text x="${cx.toFixed(0)}" y="${cy.toFixed(0)}" text-anchor="middle" style="fill:#fff;stroke:#000;stroke-width:3;paint-order:stroke;stroke-opacity:.75">${a.label}</text>`});
+  const anySel=!o.overview&&sel&&paths.some(p=>p.id===sel);
+  const order=paths.slice().sort((a,b)=>(a.id===sel)-(b.id===sel));
+  const badges=[];
+  order.forEach(p=>{
+    const c=col(p),on=p.id===sel,isDone=done(p.id);const op=o.overview?.9:anySel&&!on?.28:isDone?.45:1;
+    const sw=o.overview?2.2:on?6:3.6;let q=`<g data-p="${p.id}" style="opacity:${op};cursor:pointer">`;
+    const P=p.pts.map(T);
+    if(p.hover){P.forEach(([x,y])=>{const r=o.overview?5:on?12:10;q+=`<circle cx="${x}" cy="${y}" r="${r}" style="fill:${c};fill-opacity:.25;stroke:#fff;stroke-width:${sw+3}"/><circle cx="${x}" cy="${y}" r="${r}" style="fill:none;stroke:${c};stroke-width:${sw}"/>`+(o.overview?'':`<path d="M${x-r-5} ${y}h${2*r+10}M${x} ${y-r-5}v${2*r+10}" style="stroke:${c};stroke-width:2"/>`)})}
+    else{
+      const legs=p.back?[offset(P,-(sw/2+2.5)),offset(P.slice().reverse(),-(sw/2+2.5))]:[P];
+      const hs=o.overview?7:on?15:12;
+      legs.forEach(L=>{const Lt=trimEnd(L,hs*.6);q+=pline(Lt,`stroke:#fff;stroke-opacity:.85;stroke-width:${sw+3}`)+pline(Lt,`stroke:${c};stroke-width:${sw}`);
+        if(!o.overview&&polyLen(L)>150)q+=chevrons(Lt,on?70:110,c);q+=head(L,hs,c)});
+      if(!o.overview)q+=`<circle cx="${P[0][0]}" cy="${P[0][1]}" r="${on?5:4}" style="fill:#fff;stroke:${c};stroke-width:2.5"/>`;
+    }
+    if(isDone&&!o.overview){const e=p.hover?P[0]:P[P.length-1];q+=`<circle cx="${e[0]}" cy="${e[1]-16}" r="9" style="fill:${c};stroke:#fff;stroke-width:2"/><path d="M${e[0]-4} ${e[1]-16}l3 3 5-6" style="fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round"/>`}
+    q+='</g>';g+=q;
+    if(!o.overview)badges.push({p,x:P[0][0],y:P[0][1],c,on,op});
+  });
+  // badges last, nudged so they don't sit on each other
+  const placed=[];
+  let bout='',bsel='';
+  badges.sort((a,b)=>b.on-a.on).forEach(B=>{const txt=`${B.p.id} ${B.p.ft}'`,bw=txt.length*7+10,bh=19;let x=Math.min(Math.max(B.x+7,ox+2),ox+w*s-bw-2),y=Math.min(Math.max(B.y-bh-5,oy+2),oy+h*s-bh-2);
+    for(let k=0;k<6&&placed.some(r=>x<r.x+r.w&&x+bw>r.x&&y<r.y+r.h&&y+bh>r.y);k++)y+=bh+2;
+    placed.push({x,y,w:bw,h:bh});
+    const q=`<g data-p="${B.p.id}" style="cursor:pointer;opacity:${B.on?1:Math.max(B.op,.55)}"><rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="5" style="fill:${B.c};stroke:#fff;stroke-width:${B.on?2.5:1.5}"/><text x="${x+bw/2}" y="${y+14}" text-anchor="middle" style="fill:#fff">${txt}</text></g>`;
+    if(B.on)bsel=q;else bout+=q});
+  g+=bout+bsel;
+  if(o.launch){const[x,y]=T(o.launch);g+=`<g><circle cx="${x}" cy="${y}" r="11" style="fill:#fff;stroke:#141414;stroke-width:2.5"/><text x="${x}" y="${y+4.5}" text-anchor="middle" style="fill:#141414;font-size:13px">H</text></g>`}
+  if(o.overview)SECS.forEach((sc,i)=>{const[x,y]=T(ANCHOR[sc.id]);const ids=sc.paths.map(p=>p.id),full=ids.every(done),n=ids.filter(done).length;
+    g+=`<g data-s="${sc.id}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="15" style="fill:${full?av:'#141414'};stroke:#fff;stroke-width:2.5"/><text x="${x}" y="${y+5}" text-anchor="middle" style="fill:#fff;font-size:15px">${i+1}</text>${W>=560?`<text x="${x+20}" y="${y+5}" style="fill:#fff;stroke:#000;stroke-width:3.5;paint-order:stroke;font-size:14px">${sc.name.split(' (')[0]}${n?` ${n}/${ids.length}`:''}</text>`:''}</g>`});
+  g+='</g>';
+  // north arrow
+  g+=`<g transform="translate(${ox+w*s-22},${oy+26})"><path d="M0 -14l7 16h-14z" style="fill:#fff;stroke:#141414;stroke-width:1.5"/><text y="16" text-anchor="middle" style="fill:#fff;stroke:#000;stroke-width:3;paint-order:stroke">N</text></g>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+}
+const drawers={},ZOOM={},PROJ={};
+function drawAll(){drawers.all();SECS.forEach(s=>drawers[s.id]())}
+drawers.all=()=>draw($('#fig-all'),PLAN.all.bounds,PLAN.all.img,SECS.flatMap(s=>s.paths),SECS.flatMap(s=>s.avoid),{overview:true,key:'all'});
+SECS.forEach(s=>{drawers[s.id]=()=>draw($('#fig-'+s.id),s.bounds,s.img,s.paths,s.avoid,{key:s.id,launch:s.launch})});
+const ro=new ResizeObserver(es=>es.forEach(e=>{const f=e.target.querySelector('.fig')||e.target;const id=f.id.slice(4);drawers[id]&&drawers[id]()}));
+document.querySelectorAll('.fig').forEach(f=>ro.observe(f.parentElement.classList.contains('scroller')?f.parentElement:f));
+function reveal(pid){const sc=secOf(pid);if(!sc||!(ZOOM[sc.id]>1))return;const p=sc.paths.find(q=>q.id===pid),fig=$('#fig-'+sc.id),box=fig.parentElement;const[x,y]=PROJ[sc.id](p.pts[0]);
+  box.scrollTo({left:x-box.clientWidth/2,top:y-box.clientHeight/2,behavior:'smooth'})}
+const secOf=pid=>SECS.find(s=>s.paths.some(p=>p.id===pid));
+function select(pid,fromMap){
+  const prev=sel;sel=sel===pid?null:pid;
+  document.querySelectorAll('.item.sel').forEach(e=>e.classList.remove('sel'));
+  if(sel)$('#it-'+sel)?.classList.add('sel');
+  new Set([prev&&secOf(prev)?.id,sel&&secOf(sel)?.id].filter(Boolean)).forEach(id=>drawers[id]());
+  if(sel&&!fromMap)reveal(sel);
+  if(sel&&fromMap){const el=$('#it-'+sel);const r=el.getBoundingClientRect(),fig=el.closest('.two').querySelector('.mapwrap').getBoundingClientRect();
+    if(r.top<fig.bottom||r.bottom>innerHeight)window.scrollBy({top:r.top-(innerWidth>=960?innerHeight/3:fig.bottom+8),behavior:'smooth'})}
+}
+document.addEventListener('click',e=>{
+  const sv=e.target.closest('svg [data-p]');if(sv){const s=secOf(sv.dataset.p);if(sv.closest('#fig-all'))document.getElementById('sec-'+s.id).scrollIntoView({behavior:'smooth'});else select(sv.dataset.p,true);return}
+  const ss=e.target.closest('svg [data-s]');if(ss){document.getElementById('sec-'+ss.dataset.s).scrollIntoView({behavior:'smooth'});return}
+  const zb=e.target.closest('.zoom');if(zb){const id=zb.dataset.zoom,box=$('#fig-'+id).parentElement,cx=(box.scrollLeft+box.clientWidth/2)/box.scrollWidth,cy=(box.scrollTop+box.clientHeight/2)/box.scrollHeight;
+    ZOOM[id]=(ZOOM[id]||1)>1?1:2;zb.textContent=ZOOM[id]>1?'1×':'2×';zb.setAttribute('aria-pressed',String(ZOOM[id]>1));drawers[id]();
+    if(sel&&secOf(sel)?.id===id)reveal(sel);else box.scrollTo(cx*box.scrollWidth-box.clientWidth/2,cy*box.scrollHeight-box.clientHeight/2);return}
+  const bd=e.target.closest('.body[data-sel]');if(bd&&!e.target.closest('input,textarea,button')){select(bd.dataset.sel,false);return}
+});
+document.addEventListener('keydown',e=>{const bd=e.target.closest?.('.body[data-sel]');if(bd&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(bd.dataset.sel,false)}});
+const setHdr=()=>document.documentElement.style.setProperty('--hdr',$('#top').offsetHeight+'px');
+new ResizeObserver(setHdr).observe($('#top'));
+
+/* ---------- state -> controls ---------- */
+function apply(){
+  document.querySelectorAll('[data-f][id]').forEach(el=>{if(el===document.activeElement)return;const v=S.items[el.dataset.id]?.[el.dataset.f];el.value=v==null?(el.dataset.f==='date'?today():''):v});
+  document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',String((S.items[b.dataset.id]?.[b.dataset.f]??(b.dataset.f==='units'?'m':''))===b.dataset.v)));
+  document.querySelectorAll('.chk').forEach(b=>{const on=done(b.dataset.id);b.setAttribute('aria-pressed',String(on));b.closest('.item').classList.toggle('on',on)});
+  document.querySelectorAll('[data-stamp]').forEach(el=>{const o=S.items[el.dataset.stamp];el.textContent=o?.done?`Done ${o.at||''}${o.clip?' · '+o.clip:''}${o.q?' · '+(QUAL.find(q=>q[0]===o.q)||['',''])[1].toLowerCase():''}${o.swap?' · other craft':''}`:(o?.q==='skip'?'Skipped':'')});
+  const u=S.items.session?.units==='ft'?'(ft)':'(m)';document.querySelectorAll('[data-unit="1"]').forEach(el=>el.textContent=u);
+  SECS.forEach(s=>{const ids=s.paths.map(p=>p.id),n=ids.filter(done).length,t=`${n}/${ids.length}`;
+    document.querySelector(`[data-scnt="${s.id}"]`).textContent=t+' flown';document.querySelector(`[data-lcnt="${s.id}"]`).textContent=t;
+    document.querySelector(`[data-lbar="${s.id}"]`).style.width=(100*n/ids.length)+'%';
+    document.querySelectorAll(`[data-snum="${s.id}"],[data-lnum="${s.id}"],[data-nnum="${s.id}"]`).forEach(el=>el.classList.toggle('full',n===ids.length))});
+  const n=ALLP.filter(done).length,mm=MEAS.filter(x=>done(x.id)).length;
+  $('#tally').textContent=`${n}/${ALLP.length} flights · ${mm}/${MEAS.length} measured`;
+  drawAll();$('#preview').textContent=logText(false);
+}
+
+/* ---------- persistence: artifact db, mirrored on the phone ---------- */
+let db=null,timers={},chains={},dirty={};
+const status=(t,cls)=>{const el=$('#status');el.textContent=t;el.className='pill '+(cls||'')};
+const local=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function save(id){
+  it(id).updatedAt=Date.now();local();apply();
+  clearTimeout(timers[id]);dirty[id]=true;
+  if(!db){status('Saved on this phone');return}
+  status('Saving…');timers[id]=setTimeout(()=>flush(id),700);
+}
+function flush(id){
+  timers[id]=null;const body=JSON.parse(JSON.stringify(S.items[id]||{}));
+  chains[id]=(chains[id]||Promise.resolve()).then(()=>db.collection('items').doc(id).set(body)).then(()=>{if(!timers[id])dirty[id]=false;if(!Object.values(dirty).some(Boolean))status('Saved','ok')}).catch(e=>{
+    if(e?.code==='unavailable'){setTimeout(()=>flush(id),1500+Math.random()*1500);status('Retrying…','warn')}
+    else status(e?.code==='invalid_argument'?'Read-only here: kept on this phone':'Offline: kept on this phone','warn')});
+}
+async function connect(){
+  let d=null;try{d=window.claude?.use?await window.claude.use('db'):null}catch(e){d=null}
+  if(!d){status('Saved on this phone');return}
+  db=d;let first=true;const slow=setTimeout(()=>status('Can’t reach saved log yet','warn'),10000);
+  db.collection('items').onSnapshot(snap=>{
+    snap.docs.forEach(x=>{if(!dirty[x.id]&&x.exists)S.items[x.id]=JSON.parse(JSON.stringify(x.data()))});
+    if(!snap.metadata.fromCache){clearTimeout(slow);
+      if(first){first=false;const remote=new Set(snap.docs.map(x=>x.id));Object.keys(S.items).forEach(id=>{if(!remote.has(id)&&Object.keys(S.items[id]).length){dirty[id]=true;flush(id)}})}
+      if(!Object.values(dirty).some(Boolean))status('Saved','ok')}
+    local();apply();
+  },()=>{clearTimeout(slow);status('Offline: kept on this phone','warn')});
+}
+
+/* ---------- interactions ---------- */
+document.addEventListener('click',e=>{
+  const c=e.target.closest('.chk');
+  if(c){const o=it(c.dataset.id);o.done=!o.done;o.at=o.done?now():'';if(o.done&&!it('session').date)it('session').date=today();save(c.dataset.id);return}
+  const ch=e.target.closest('.chip');
+  if(ch){const o=it(ch.dataset.id),f=ch.dataset.f;o[f]=o[f]===ch.dataset.v&&f!=='units'?'':ch.dataset.v;save(ch.dataset.id);return}
+  const mo=e.target.closest('.more');
+  if(mo){const d=document.getElementById(mo.getAttribute('aria-controls'));const open=d.hidden;d.hidden=!open;mo.setAttribute('aria-expanded',String(open));mo.textContent=open?'Close':'Details'}
+});
+document.addEventListener('input',e=>{const el=e.target;if(!el.dataset?.f||!el.dataset.id)return;it(el.dataset.id)[el.dataset.f]=el.value;
+  if(el.dataset.id.startsWith('m-')&&!it(el.dataset.id).u)it(el.dataset.id).u=S.items.session?.units||'m';save(el.dataset.id)});
+
+/* ---------- log ---------- */
+function logText(withJson){
+  const s=S.items.session||{},L=[],v=x=>x||'—';
+  L.push(`Hoggard reshoot log, ${s.date||today()} ${s.start||''}${s.end?'–'+s.end:''}`.trim());
+  L.push(`Crew: ${v(s.crew)} · Light: ${v(s.light)} · Wind: ${v(s.wind)}`);
+  L.push(`Osmo 360: ${[s.c2res,s.c2sh,s.c2wb&&s.c2wb+'K',s.c2mount].filter(Boolean).join(', ')||'—'}`);
+  L.push(`Avata 2: ${[s.c1res,s.c1sh&&'shutter '+s.c1sh,s.c1iso&&'ISO '+s.c1iso,s.c1wb&&s.c1wb+'K',s.c1fov].filter(Boolean).join(', ')||'—'}`);
+  if(s.sync)L.push(`Clock sync: ${s.sync}`);if(s.notes)L.push(`Notes: ${s.notes}`);
+  const open=PF.filter(([id])=>!done(id));
+  L.push(`Pre-flight: ${PF.length-open.length}/${PF.length}`+(open.length?` (open: ${open.map(p=>p[1].split(/[;(.,]/)[0].trim()).join('; ')})`:''));
+  SECS.forEach((sc,i)=>{L.push('',`${i+1}. ${sc.name}`);sc.paths.forEach(p=>{const o=S.items[p.id]||{};
+    const craft=o.swap?CRAFT[p.craft==='rig'?'avata':'rig']+' (swapped)':CRAFT[p.craft];
+    L.push(`  [${o.done?'x':o.q==='skip'?'-':' '}] ${p.id} ${p.title} · ${craft} · ${o.alt||p.ft} ft${o.done?` @${o.at||'?'}`:''}${[o.clip&&'clip '+o.clip,o.takes&&o.takes+' takes',o.bat&&'batt '+o.bat,o.q,o.ppl&&o.ppl!=='none'&&'people: '+o.ppl].filter(Boolean).map(x=>' · '+x).join('')}${o.notes?' — '+o.notes:''}`)})});
+  L.push('','Ground crew');
+  MEAS.forEach(x=>{const o=S.items[x.id]||{},u=o.u||'m';const dims=x.f.filter(([f])=>o[f]).map(([f,l])=>`${l} ${o[f]}${f==='N'?'':' '+u}`);
+    L.push(`  [${o.done?'x':' '}] ${x.name}${dims.length?': '+dims.join(', '):''}${o.photo?' · photos: '+o.photo:''}${o.x?' · '+o.x:''}${o.notes?' — '+o.notes:''}`)});
+  return L.join('\n')+(withJson?'\n\nJSON\n'+JSON.stringify(S.items):'');
+}
+$('#copy').addEventListener('click',async()=>{const txt=logText(true);
+  try{await navigator.clipboard.writeText(txt);$('#copied').textContent='Copied, with the raw data at the end.'}
+  catch(e){$('#copied').textContent='Copy was blocked here: select the text below instead.';$('#preview').textContent=txt}});
+let armed=null;
+$('#reset').addEventListener('click',async()=>{const b=$('#reset');
+  if(!armed){b.textContent='Tap again to clear everything';b.classList.add('danger');armed=setTimeout(()=>{armed=null;b.textContent='Reset all';b.classList.remove('danger')},4000);return}
+  clearTimeout(armed);armed=null;b.textContent='Reset all';b.classList.remove('danger');
+  const ids=Object.keys(S.items);S={items:{}};local();apply();
+  if(db)for(const id of ids){try{await db.collection('items').doc(id).delete()}catch(e){}}
+  status(db?'Cleared':'Cleared on this phone','ok')});
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',drawAll);
+
+setHdr();
+// the courtyards map is dense: on a phone, open it at 2x, centred on the take-off spot
+if(innerWidth<700){ZOOM.c=2;const zb=document.querySelector('[data-zoom="c"]');zb.textContent='1×';zb.setAttribute('aria-pressed','true')}
+apply();
+if(ZOOM.c>1)requestAnimationFrame(()=>{const sc=SECS.find(x=>x.id==='c'),box=$('#fig-c').parentElement,[x,y]=PROJ.c(sc.launch);box.scrollTo(x-box.clientWidth*.55,y-box.clientHeight*.6)});
+connect();
+}
+</script>
+</body>
+</html>
